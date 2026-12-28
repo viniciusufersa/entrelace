@@ -1,0 +1,3 @@
+{"suite":"0x0001","epochs":[1,2],"bidirectional":true,"unsupportedBC":["0xf00d","0xf017"],"sizes":{"keyPackage":289,"welcome":782,"ts1":354,"java1":170,"update":322,"commit":594,"ts2":354,"java2":170}}
+{"suite":"0x0001","epochs":[1,2],"bidirectional":true,"unsupportedBC":["0xf00d","0xf017"],"sizes":{"keyPackage":289,"welcome":790,"ts1":354,"java1":170,"update":322,"commit":602,"ts2":354,"java2":170}}
+{"suite":"0x0001","epochs":[1,2],"bidirectional":true,"unsupportedBC":["0xf00d","0xf017"],"sizes":{"keyPackage":289,"welcome":784,"ts1":354,"java1":170,"update":322,"commit":596,"ts2":354,"java2":170}}

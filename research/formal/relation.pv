@@ -1,0 +1,111 @@
+(* Perfil v3 e convite independente. Modelo simbólico com primitivas ideais.
+   O atacante controla a rede e o servidor, e conhece caixas e chaves públicas.
+   X-Wing aparece como um KEM único. Tamanho, tempo, ordem e repetição ficam fora do modelo.
+   Os trechos VARIANTE e COMPARA são preenchidos por relation.sh. *)
+type kemsk. type kempk.
+type edsk. type edpk.
+type pqsk. type pqpk.
+fun kp(kemsk): kempk.
+fun ep(edsk): edpk.
+fun qp(pqsk): pqpk.
+fun encap(kempk, bitstring): bitstring.
+fun shared(kempk, bitstring): bitstring.
+reduc forall k:kemsk, r:bitstring; decap(encap(kp(k), r), k) = shared(kp(k), r).
+fun aead(bitstring, bitstring, bitstring): bitstring.
+reduc forall m:bitstring, a:bitstring, k:bitstring; aopen(aead(m, a, k), a, k) = m.
+fun edsign(bitstring, edsk): bitstring.
+reduc forall m:bitstring, k:edsk; edcheck(edsign(m, k), ep(k), m) = true.
+reduc forall m:bitstring, k:edsk; edread(edsign(m, k)) = m.
+fun pqsign(bitstring, pqsk): bitstring.
+reduc forall m:bitstring, k:pqsk; pqcheck(pqsign(m, k), qp(k), m) = true.
+reduc forall m:bitstring, k:pqsk; pqread(pqsign(m, k)) = m.
+fun pin(kempk, edpk, pqpk): bitstring.
+fun party(kempk, edpk, pqpk): bitstring [data].
+free net: channel.
+free invitation, compared: channel [private].
+free v3, ctx, request, text, rotate: bitstring.
+free toA, toB, toNew: bitstring [private].
+event sentA(bitstring). event acceptedB(bitstring).
+event sentB(bitstring). event acceptedA(bitstring).
+event finished().
+
+query attacker(toA).
+query attacker(toB).
+query attacker(toNew).
+query x:bitstring; event(acceptedB(x)) ==> event(sentA(x)).
+query x:bitstring; event(acceptedA(x)) ==> event(sentB(x)).
+(* Controle de alcance. Deve ser falso para que as demais respostas não sejam vazias. *)
+query event(finished()).
+
+letfun sealTo(kr:kempk, pr:bitstring, ps:bitstring, es:edsk, qs:pqsk, box:bitstring, body:bitstring) =
+  new r:bitstring;
+  let c = encap(kr, r) in
+  let s = (ctx, box, pr, ps, c, body) in
+  (c, aead((edsign(s, es), pqsign(s, qs), body), (v3, box), shared(kr, r))).
+
+let Inviter(ka:kemsk, ea:edsk, qa:pqsk, kn:kemsk, en:edsk, qn:pqsk) =
+  new boxA:bitstring;
+  let pa = pin(kp(ka), ep(ea), qp(qa)) in
+  out(net, (boxA, party(kp(ka), ep(ea), qp(qa))));
+  out(invitation, (boxA, pa));
+  in(net, (c:bitstring, w:bitstring));
+  let (s1:bitstring, s2:bitstring, body:bitstring) = aopen(w, (v3, boxA), decap(c, ka)) in
+  let (=request, party(kb, eb, qb), boxB:bitstring) = body in
+  let pb = pin(kb, eb, qb) in
+  let m = (ctx, boxA, pa, pb, c, body) in
+  if edcheck(s1, eb, m) = true then
+  if pqcheck(s2, qb, m) = true then
+  COMPARA
+  new n:bitstring;
+  event sentA(n);
+  out(net, sealTo(kb, pb, pa, ea, qa, boxB, (text, n, toB)));
+  (
+    ( in(net, (c2:bitstring, w2:bitstring));
+      let (t1:bitstring, t2:bitstring, b2:bitstring) = aopen(w2, (v3, boxA), decap(c2, ka)) in
+      let (=text, x:bitstring, y:bitstring) = b2 in
+      let m2 = (ctx, boxA, pa, pb, c2, b2) in
+      if edcheck(t1, eb, m2) = true then
+      if pqcheck(t2, qb, m2) = true then
+      event acceptedA(x) )
+  | ( new boxN:bitstring;
+      out(net, boxN);
+      out(net, sealTo(kb, pb, pa, ea, qa, boxB, (rotate, party(kp(kn), ep(en), qp(qn)), boxN))) )
+  ).
+
+let Joiner(kb:kemsk, eb:edsk, qb:pqsk) =
+  let pb = pin(kp(kb), ep(eb), qp(qb)) in
+  in(invitation, (boxA:bitstring, pa:bitstring));
+  in(net, party(ka, ea, qa));
+  if pin(ka, ea, qa) = pa then
+  new boxB:bitstring;
+  out(net, boxB);
+  out(net, sealTo(ka, pa, pb, eb, qb, boxA, (request, party(kp(kb), ep(eb), qp(qb)), boxB)));
+  out(compared, pb);
+  new n:bitstring;
+  event sentB(n);
+  out(net, sealTo(ka, pa, pb, eb, qb, boxA, (text, n, toA)));
+  (
+    ( in(net, (c:bitstring, w:bitstring));
+      let (s1:bitstring, s2:bitstring, body:bitstring) = aopen(w, (v3, boxB), decap(c, kb)) in
+      let (=text, x:bitstring, y:bitstring) = body in
+      let m = (ctx, boxB, pb, pa, c, body) in
+      if edcheck(s1, ea, m) = true then
+      if pqcheck(s2, qa, m) = true then
+      event acceptedB(x) )
+  | ( in(net, (c:bitstring, w:bitstring));
+      let (s1:bitstring, s2:bitstring, body:bitstring) = aopen(w, (v3, boxB), decap(c, kb)) in
+      let (=rotate, party(kn, en, qn), boxN:bitstring) = body in
+      let m = (ctx, boxB, pb, pa, c, body) in
+      if edcheck(s1, ea, m) = true then
+      if pqcheck(s2, qa, m) = true then
+      out(net, sealTo(kn, pin(kn, en, qn), pb, eb, qb, boxN, (text, boxN, toNew)));
+      event finished() )
+  ).
+
+process
+  !( new ka:kemsk; new ea:edsk; new qa:pqsk;
+     new kn:kemsk; new en:edsk; new qn:pqsk;
+     new kb:kemsk; new eb:edsk; new qb:pqsk;
+     (* O sigilo e a autenticação não podem depender do segredo de chaves públicas. *)
+     out(net, (party(kp(kb), ep(eb), qp(qb)), party(kp(kn), ep(en), qp(qn))));
+     ( Inviter(ka, ea, qa, kn, en, qn) | Joiner(kb, eb, qb) VARIANTE ) )

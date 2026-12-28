@@ -1,0 +1,855 @@
+{
+  "environment": {
+    "os": "win32 10.0.26300",
+    "cpu": "AMD Ryzen 7 5700G with Radeon Graphics         ",
+    "threads": 16,
+    "ram": 16504291328,
+    "runtime": "v24.14.1",
+    "versions": [
+      {
+        "@fontsource-variable/manrope": "6.0.0",
+        "@hpke/core": "1.10.1",
+        "@hpke/hybridkem-x-wing": "0.7.1",
+        "@hpke/ml-kem": "0.3.1",
+        "@noble/post-quantum": "0.8.1",
+        "ws": "8.23.4",
+        "zod": "4.6.7"
+      },
+      {
+        "@hpke/hybridkem-x-wing": "0.7.1",
+        "@noble/curves": "2.5.1",
+        "@noble/hashes": "2.5.1",
+        "@noble/post-quantum": "0.8.0",
+        "ts-mls": "2.0.1"
+      }
+    ]
+  },
+  "resources": {
+    "elapsedMs": 2623.7246999999998,
+    "cpu": {
+      "user": 2109000,
+      "system": 750000
+    },
+    "rssBefore": 93171712,
+    "rssAfter": 117682176
+  },
+  "controls": {
+    "sessionId": "3a11664e-43b8-440d-9bbb-1831bee3fa00",
+    "suite": 61463,
+    "original": 1,
+    "epoch": 2,
+    "order": [
+      "2",
+      "1",
+      "3"
+    ],
+    "replayRejected": true,
+    "renewal": 12436,
+    "post": "4",
+    "codec": {
+      "stateBytes": 35872,
+      "codecMs": 2.8413000000000466
+    }
+  },
+  "summary": [
+    {
+      "name": "MLS Ed25519",
+      "setupMs": 51.822400000000016,
+      "firstMs": 5.057999999999993,
+      "nextMs": 4.827699999999974,
+      "renewMs": 48.07580000000007,
+      "initBytes": 7170,
+      "firstBytes": 7524,
+      "totalBytes": 12712,
+      "meanBytes": 3178
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "setupMs": 61.26379999999972,
+      "firstMs": 7.701900000000023,
+      "nextMs": 5.616699999999885,
+      "renewMs": 49.1275999999998,
+      "initBytes": 28988,
+      "firstBytes": 32463,
+      "totalBytes": 55320,
+      "meanBytes": 13830
+    },
+    {
+      "name": "HPKE v1",
+      "setupMs": 8.935300000000097,
+      "firstMs": 16.577200000000175,
+      "nextMs": 16.07016666666671,
+      "renewMs": 0,
+      "initBytes": 0,
+      "firstBytes": 1910,
+      "totalBytes": 7640,
+      "meanBytes": 1910
+    }
+  ],
+  "started": "2026-12-26T22:11:20.023Z",
+  "app": "0.3.0",
+  "protocol": "Entrelace v1 / MLS 1.0",
+  "method": "conversa-1",
+  "samples": 6,
+  "warmup": 1,
+  "count": 4,
+  "size": 64,
+  "rows": [
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        5.057999999999993,
+        7.781299999999646,
+        5.848899999999958,
+        4.223300000000108
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7170,
+      "renewBytes": 4126,
+      "firstBytes": 7524,
+      "allBytes": 12712,
+      "extraBytes": 12456,
+      "meanBytes": 3178,
+      "firstMs": 5.057999999999993,
+      "nextMs": 5.951166666666571,
+      "sessionId": "27a71d47-4cc2-43cc-956e-a21dccfe9f5c",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 16.444299999999657,
+      "setupMs": 51.811499999999796,
+      "packageBytes": 2711,
+      "welcomeBytes": 4459,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 7982,
+      "codecMs": 0.6295000000000073,
+      "renewMs": 48.575700000000325,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 0.7721000000001368,
+        "signMs": 0.3856999999998152,
+        "verifyMs": 0.2909000000004198
+      },
+      "index": 1
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        7.701900000000023,
+        4.982300000000123,
+        5.197900000000118,
+        5.373999999999796
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 29008,
+      "renewBytes": 12436,
+      "firstBytes": 32483,
+      "allBytes": 55344,
+      "extraBytes": 55088,
+      "meanBytes": 13836,
+      "firstMs": 7.701900000000023,
+      "nextMs": 5.184733333333345,
+      "sessionId": "eadb6b3b-4655-44a2-8c3a-a304bd844779",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 22.19439999999986,
+      "setupMs": 61.26379999999972,
+      "packageBytes": 11120,
+      "welcomeBytes": 17888,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35656,
+      "codecMs": 1.147899999999936,
+      "renewMs": 46.36020000000008,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.7035000000000764,
+        "signMs": 2.2943999999997686,
+        "verifyMs": 0.6498000000001412
+      },
+      "index": 1
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        16.802599999999984,
+        17.775900000000092,
+        15.473100000000159,
+        14.86389999999983
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 16.802599999999984,
+      "nextMs": 16.03763333333336,
+      "setupMs": 9.076100000000224,
+      "renewMs": 0,
+      "index": 1
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        5.551500000000033,
+        4.587100000000191,
+        6.56230000000005,
+        5.136300000000119
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 28982,
+      "renewBytes": 12430,
+      "firstBytes": 32457,
+      "allBytes": 55312,
+      "extraBytes": 55056,
+      "meanBytes": 13828,
+      "firstMs": 5.551500000000033,
+      "nextMs": 5.428566666666787,
+      "sessionId": "63046759-d054-4ec8-8d53-e2bd0e80a980",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 17.771500000000287,
+      "setupMs": 57.190399999999954,
+      "packageBytes": 11114,
+      "welcomeBytes": 17868,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35616,
+      "codecMs": 0.7453000000000429,
+      "renewMs": 46.01830000000018,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.5720999999998639,
+        "signMs": 1.6590000000001055,
+        "verifyMs": 0.6228000000000975
+      },
+      "index": 2
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        15.31919999999991,
+        15.4675000000002,
+        15.981999999999971,
+        16.273699999999735
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 15.31919999999991,
+      "nextMs": 15.907733333333303,
+      "setupMs": 8.935300000000097,
+      "renewMs": 0,
+      "index": 2
+    },
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        8.035899999999856,
+        6.063100000000304,
+        5.340500000000247,
+        4.292300000000068
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7166,
+      "renewBytes": 4120,
+      "firstBytes": 7520,
+      "allBytes": 12702,
+      "extraBytes": 12446,
+      "meanBytes": 3175.5,
+      "firstMs": 8.035899999999856,
+      "nextMs": 5.231966666666874,
+      "sessionId": "a1047517-8707-4eb3-b843-24b7ebabe4c0",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 15.029300000000148,
+      "setupMs": 54.647699999999986,
+      "packageBytes": 2705,
+      "welcomeBytes": 4461,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 7986,
+      "codecMs": 0.7998999999999796,
+      "renewMs": 53.69320000000016,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 5.170599999999922,
+        "signMs": 0.42390000000023065,
+        "verifyMs": 0.35179999999991196
+      },
+      "index": 2
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        16.577200000000175,
+        20.215299999999843,
+        22.162599999999657,
+        22.757500000000164
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 16.577200000000175,
+      "nextMs": 21.711799999999887,
+      "setupMs": 8.392899999999827,
+      "renewMs": 0,
+      "index": 3
+    },
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        11.963400000000092,
+        6.331700000000183,
+        4.460299999999734,
+        3.691100000000006
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7172,
+      "renewBytes": 4128,
+      "firstBytes": 7526,
+      "allBytes": 12716,
+      "extraBytes": 12460,
+      "meanBytes": 3179,
+      "firstMs": 11.963400000000092,
+      "nextMs": 4.827699999999974,
+      "sessionId": "16f64345-3d1f-4cb9-8cd2-1a7f1929b9c3",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 16.8442,
+      "setupMs": 56.12920000000031,
+      "packageBytes": 2713,
+      "welcomeBytes": 4459,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 7982,
+      "codecMs": 0.6214999999997417,
+      "renewMs": 63.472099999999955,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 0.6275000000000546,
+        "signMs": 0.3629000000000815,
+        "verifyMs": 0.2826999999997497
+      },
+      "index": 3
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        10.634900000000016,
+        11.23030000000017,
+        7.432099999999991,
+        5.519900000000234
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 28988,
+      "renewBytes": 12432,
+      "firstBytes": 32463,
+      "allBytes": 55320,
+      "extraBytes": 55064,
+      "meanBytes": 13830,
+      "firstMs": 10.634900000000016,
+      "nextMs": 8.0607666666668,
+      "sessionId": "c88f45fc-0fee-450e-8e5d-5d2548833619",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 35.88689999999997,
+      "setupMs": 80.94200000000001,
+      "packageBytes": 11116,
+      "welcomeBytes": 17872,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35624,
+      "codecMs": 0.6795999999999367,
+      "renewMs": 57.615299999999934,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.5786000000002787,
+        "signMs": 2.183799999999792,
+        "verifyMs": 0.6545000000000982
+      },
+      "index": 3
+    },
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        4.348700000000008,
+        4.024699999999939,
+        7.250599999999849,
+        6.326000000000022
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7170,
+      "renewBytes": 4122,
+      "firstBytes": 7524,
+      "allBytes": 12708,
+      "extraBytes": 12452,
+      "meanBytes": 3177,
+      "firstMs": 4.348700000000008,
+      "nextMs": 5.867099999999937,
+      "sessionId": "fe8508a0-2aaa-4dbe-8b93-7c9c5c715566",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 14.459800000000087,
+      "setupMs": 52.47530000000006,
+      "packageBytes": 2707,
+      "welcomeBytes": 4463,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 7990,
+      "codecMs": 0.4274000000000342,
+      "renewMs": 48.07580000000007,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 0.7087000000001353,
+        "signMs": 0.39629999999988286,
+        "verifyMs": 0.36009999999987485
+      },
+      "index": 4
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        10.300000000000182,
+        6.782199999999648,
+        5.402799999999843,
+        4.665100000000166
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 28990,
+      "renewBytes": 12432,
+      "firstBytes": 32465,
+      "allBytes": 55322,
+      "extraBytes": 55066,
+      "meanBytes": 13830.5,
+      "firstMs": 10.300000000000182,
+      "nextMs": 5.616699999999885,
+      "sessionId": "886ce44e-6d20-4870-8217-d8ad2f18a338",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 21.190799999999854,
+      "setupMs": 74.35790000000043,
+      "packageBytes": 11116,
+      "welcomeBytes": 17874,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35628,
+      "codecMs": 0.7028000000000247,
+      "renewMs": 59.18220000000019,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.6436000000003332,
+        "signMs": 2.1480000000001382,
+        "verifyMs": 0.4903999999996813
+      },
+      "index": 4
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        18.05450000000019,
+        16.156199999999444,
+        16.917999999999665,
+        17.056800000000294
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 18.05450000000019,
+      "nextMs": 16.710333333333136,
+      "setupMs": 7.424600000000282,
+      "renewMs": 0,
+      "index": 4
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        8.448199999999815,
+        7.016200000000026,
+        6.436799999999494,
+        13.461599999999635
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 28998,
+      "renewBytes": 12434,
+      "firstBytes": 32473,
+      "allBytes": 55332,
+      "extraBytes": 55076,
+      "meanBytes": 13833,
+      "firstMs": 8.448199999999815,
+      "nextMs": 8.971533333333051,
+      "sessionId": "c4cb72d3-7b58-44a9-bfdf-dced0002a8a4",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 21.674700000000485,
+      "setupMs": 60.84560000000056,
+      "packageBytes": 11118,
+      "welcomeBytes": 17880,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35640,
+      "codecMs": 0.6302999999998065,
+      "renewMs": 63.288399999999456,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.6157000000002881,
+        "signMs": 0.8190999999997075,
+        "verifyMs": 0.4705000000003565
+      },
+      "index": 5
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        26.20560000000023,
+        16.54529999999977,
+        30.203099999999722,
+        19.98700000000008
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 26.20560000000023,
+      "nextMs": 22.24513333333319,
+      "setupMs": 14.027000000000044,
+      "renewMs": 0,
+      "index": 5
+    },
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        4.790200000000368,
+        3.7773999999999432,
+        4.1865999999999985,
+        3.668499999999767
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7170,
+      "renewBytes": 4128,
+      "firstBytes": 7524,
+      "allBytes": 12714,
+      "extraBytes": 12458,
+      "meanBytes": 3178.5,
+      "firstMs": 4.790200000000368,
+      "nextMs": 3.877499999999903,
+      "sessionId": "16638f47-62db-4cd9-87d9-fd5166172a5a",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 16.321100000000115,
+      "setupMs": 51.822400000000016,
+      "packageBytes": 2713,
+      "welcomeBytes": 4457,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 7978,
+      "codecMs": 0.48590000000058353,
+      "renewMs": 42.13769999999931,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 1.3694000000004962,
+        "signMs": 0.4501000000000204,
+        "verifyMs": 0.26270000000022264
+      },
+      "index": 5
+    },
+    {
+      "name": "HPKE v1",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        16.442200000000412,
+        15.13090000000011,
+        14.762400000000525,
+        18.317199999999502
+      ],
+      "wire": [
+        1910,
+        1910,
+        1910,
+        1910
+      ],
+      "initBytes": 0,
+      "renewBytes": 0,
+      "firstBytes": 1910,
+      "allBytes": 7640,
+      "extraBytes": 7384,
+      "meanBytes": 1910,
+      "firstMs": 16.442200000000412,
+      "nextMs": 16.07016666666671,
+      "setupMs": 9.030999999999949,
+      "renewMs": 0,
+      "index": 6
+    },
+    {
+      "name": "MLS Ed25519",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        5.993000000000393,
+        4.466900000000351,
+        4.901800000000549,
+        3.9335000000000946
+      ],
+      "wire": [
+        354,
+        354,
+        354,
+        354
+      ],
+      "initBytes": 7192,
+      "renewBytes": 4130,
+      "firstBytes": 7546,
+      "allBytes": 12738,
+      "extraBytes": 12482,
+      "meanBytes": 3184.5,
+      "firstMs": 5.993000000000393,
+      "nextMs": 4.434066666666998,
+      "sessionId": "8dc43491-6a4f-4d20-aafe-378e99183e22",
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "suite": 61453,
+      "keyMs": 15.392900000000736,
+      "setupMs": 46.5574000000006,
+      "packageBytes": 2715,
+      "welcomeBytes": 4477,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 8018,
+      "codecMs": 0.9459999999999127,
+      "renewMs": 42.184299999999894,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 32,
+        "signatureBytes": 64,
+        "generationMs": 0.5661999999992986,
+        "signMs": 0.34060000000044965,
+        "verifyMs": 0.2577000000001135
+      },
+      "index": 6
+    },
+    {
+      "name": "MLS ML-DSA-65",
+      "count": 4,
+      "size": 64,
+      "latency": [
+        7.39639999999963,
+        6.571200000000317,
+        7.681499999999687,
+        7.330600000000231
+      ],
+      "wire": [
+        3475,
+        3475,
+        3475,
+        3475
+      ],
+      "initBytes": 28976,
+      "renewBytes": 12428,
+      "firstBytes": 32451,
+      "allBytes": 55304,
+      "extraBytes": 55048,
+      "meanBytes": 13826,
+      "firstMs": 7.39639999999963,
+      "nextMs": 7.194433333333412,
+      "sessionId": "e428b214-c9f3-4754-a2dd-68884402e419",
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "suite": 61463,
+      "keyMs": 23.212999999999738,
+      "setupMs": 66.30450000000019,
+      "packageBytes": 11112,
+      "welcomeBytes": 17864,
+      "retention": {
+        "retainKeysForGenerations": 4,
+        "retainKeysForEpochs": 0,
+        "maximumForwardRatchetSteps": 12
+      },
+      "stateBytes": 35608,
+      "codecMs": 0.7291999999997643,
+      "renewMs": 49.1275999999998,
+      "epoch": 2,
+      "signature": {
+        "publicBytes": 1952,
+        "signatureBytes": 3309,
+        "generationMs": 0.6062000000001717,
+        "signMs": 1.5577000000002954,
+        "verifyMs": 0.6144999999996799
+      },
+      "index": 6
+    }
+  ]
+}

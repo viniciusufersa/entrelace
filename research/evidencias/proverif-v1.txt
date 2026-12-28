@@ -1,0 +1,31 @@
+Process 0 (that is, the initial process):
+{1}new sk: skey;
+{2}let vk: pkey = pk(sk) in
+{3}out(network, vk);
+(
+    {4}!
+    {5}new id: bitstring;
+    {6}event sent(id);
+    {7}out(network, sign((profile,sender,recipient,id),sk))
+) | (
+    {8}!
+    {9}in(network, sig: bitstring);
+    {10}let (=profile,=sender,=recipient,y: bitstring) = check(sig,vk) in
+    {11}event accepted(y)
+)
+
+-- Query event(accepted(x)) ==> event(sent(x)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(accepted(x)) ==> event(sent(x))
+goal reachable: b-event(sent(id_1)) -> event(accepted(id_1))
+Abbreviations:
+id_1 = id[!1 = @sid]
+RESULT event(accepted(x)) ==> event(sent(x)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(accepted(x)) ==> event(sent(x)) is true.
+
+--------------------------------------------------------------

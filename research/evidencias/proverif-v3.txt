@@ -1,0 +1,43 @@
+RESULT event(accepted(x)) ==> event(sent(x)) is true.
+== base
+RESULT not attacker(toA[]) is true.
+RESULT not attacker(toB[]) is true.
+RESULT not attacker(toNew[]) is true.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) is true.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is true.
+RESULT not event(finished) is false.
+== ed25519-exposta
+RESULT not attacker(toA[]) is true.
+RESULT not attacker(toB[]) is true.
+RESULT not attacker(toNew[]) is true.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) is true.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is true.
+RESULT not event(finished) is false.
+== mldsa-exposta
+RESULT not attacker(toA[]) is true.
+RESULT not attacker(toB[]) is true.
+RESULT not attacker(toNew[]) is true.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) is true.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is true.
+RESULT not event(finished) is false.
+== assinaturas-expostas
+RESULT not attacker(toA[]) is true.
+RESULT not attacker(toB[]) is true.
+RESULT not attacker(toNew[]) cannot be proved.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) cannot be proved.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is false.
+RESULT not event(finished) is false.
+== kem-exposto-depois
+RESULT not attacker_p1(toA[]) cannot be proved.
+RESULT not attacker_p1(toB[]) is false.
+RESULT not attacker_p1(toNew[]) is true.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) is true.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is true.
+RESULT not event(finished) is false.
+== sem-comparacao
+RESULT not attacker(toA[]) is true.
+RESULT not attacker(toB[]) is false.
+RESULT not attacker(toNew[]) is true.
+RESULT event(acceptedB(x_2)) ==> event(sentA(x_2)) is true.
+RESULT event(acceptedA(x_2)) ==> event(sentB(x_2)) is false.
+RESULT not event(finished) cannot be proved.

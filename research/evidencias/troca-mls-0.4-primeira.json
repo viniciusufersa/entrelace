@@ -1,0 +1,48 @@
+{
+  "app": "0.4.0",
+  "browser": "159.0.8154.113",
+  "frames": [
+    {
+      "kind": "offer",
+      "seq": 1,
+      "bytes": 5857
+    },
+    {
+      "kind": "welcome",
+      "seq": 2,
+      "bytes": 8315
+    },
+    {
+      "kind": "message",
+      "seq": 3,
+      "bytes": 617
+    },
+    {
+      "kind": "message",
+      "seq": 4,
+      "bytes": 617
+    },
+    {
+      "kind": "commit",
+      "seq": 5,
+      "bytes": 5764
+    },
+    {
+      "kind": "message",
+      "seq": 6,
+      "bytes": 617
+    },
+    {
+      "kind": "message",
+      "seq": 7,
+      "bytes": 617
+    }
+  ],
+  "times": [
+    125,
+    108,
+    110,
+    109
+  ],
+  "renewMs": 109
+}

@@ -1,0 +1,26 @@
+{
+  "files": {
+    "includes": [
+      "apps/**",
+      "packages/**",
+      "tests/**",
+      "research/run.ts",
+      "research/interop/*.ts",
+      "research/monitor.ts",
+      "research/observer.ts",
+      "research/sessions.ts",
+      "research/release.ts",
+      "!!apps/lab/mls/node_modules",
+      "build.mjs",
+      "playwright.config.ts"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/style.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    }
+  ],
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "html": { "formatter": { "enabled": true } }
+}

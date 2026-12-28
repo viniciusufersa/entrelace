@@ -1,0 +1,23 @@
+{
+  "version": "0.9.0",
+  "lengths": [
+    1,
+    40,
+    200,
+    900,
+    1800
+  ],
+  "hpkeV1": {
+    "rowsNamingBothAccounts": 5,
+    "distinctSizes": 5,
+    "timesOnFullHour": true,
+    "relationRows": 1
+  },
+  "relayV3": {
+    "rowsNamingAnyAccount": 0,
+    "distinctSizes": 1,
+    "timesHoldOnlyDay": true,
+    "relationRowsAdded": 0,
+    "messagesPerBoxVisible": 5
+  }
+}

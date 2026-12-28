@@ -1,0 +1,25 @@
+(* Hipótese de autenticação de origem. Resultado em research/evidencias/proverif-v1.txt.
+   O identificador representa um envelope opaco. A chave pública é pré-validada. *)
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m:bitstring, k:skey; check(sign(m,k),pk(k)) = m.
+free network: channel.
+free profile, sender, recipient: bitstring.
+event sent(bitstring).
+event accepted(bitstring).
+query x:bitstring; event(accepted(x)) ==> event(sent(x)).
+process
+  new sk:skey;
+  let vk = pk(sk) in
+  out(network,vk);
+  (
+    (! (new id:bitstring;
+        event sent(id);
+        out(network,sign((profile,sender,recipient,id),sk))))
+    |
+    (! (in(network,sig:bitstring);
+        let (=profile,=sender,=recipient,y:bitstring) = check(sig,vk) in
+        event accepted(y)))
+  )

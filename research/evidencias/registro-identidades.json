@@ -1,0 +1,157 @@
+{
+  "app": "0.5.0",
+  "started": "2026-12-27T02:16:13.227Z",
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "method": "RFC 9162 · SHA-256 · memória · JSON UTF-8 · 1 aquecimento e 5 medições por tamanho",
+  "rows": [
+    {
+      "size": 4,
+      "prior": 1,
+      "make": 0.10000000149011612,
+      "verify": 0.19999999552965164,
+      "inclusion": 95,
+      "consistency": 95,
+      "checkpoint": 64
+    },
+    {
+      "size": 4,
+      "prior": 1,
+      "make": 0.10000000149011612,
+      "verify": 0.20000000298023224,
+      "inclusion": 95,
+      "consistency": 95,
+      "checkpoint": 64
+    },
+    {
+      "size": 4,
+      "prior": 1,
+      "make": 0,
+      "verify": 0.19999999552965164,
+      "inclusion": 95,
+      "consistency": 95,
+      "checkpoint": 64
+    },
+    {
+      "size": 4,
+      "prior": 1,
+      "make": 0.10000000149011612,
+      "verify": 0,
+      "inclusion": 95,
+      "consistency": 95,
+      "checkpoint": 64
+    },
+    {
+      "size": 4,
+      "prior": 1,
+      "make": 0.10000000149011612,
+      "verify": 0,
+      "inclusion": 95,
+      "consistency": 95,
+      "checkpoint": 64
+    },
+    {
+      "size": 16,
+      "prior": 7,
+      "make": 0.30000000447034836,
+      "verify": 0.19999999552965164,
+      "inclusion": 189,
+      "consistency": 236,
+      "checkpoint": 65
+    },
+    {
+      "size": 16,
+      "prior": 7,
+      "make": 0.7000000029802322,
+      "verify": 0.19999999552965164,
+      "inclusion": 189,
+      "consistency": 236,
+      "checkpoint": 65
+    },
+    {
+      "size": 16,
+      "prior": 7,
+      "make": 0.6000000014901161,
+      "verify": 0.20000000298023224,
+      "inclusion": 189,
+      "consistency": 236,
+      "checkpoint": 65
+    },
+    {
+      "size": 16,
+      "prior": 7,
+      "make": 0.29999999701976776,
+      "verify": 0.20000000298023224,
+      "inclusion": 189,
+      "consistency": 236,
+      "checkpoint": 65
+    },
+    {
+      "size": 16,
+      "prior": 7,
+      "make": 0.3999999985098839,
+      "verify": 0.10000000149011612,
+      "inclusion": 189,
+      "consistency": 236,
+      "checkpoint": 65
+    },
+    {
+      "size": 32,
+      "prior": 15,
+      "make": 0.7000000029802322,
+      "verify": 0.20000000298023224,
+      "inclusion": 236,
+      "consistency": 283,
+      "checkpoint": 65
+    },
+    {
+      "size": 32,
+      "prior": 15,
+      "make": 0.7999999970197678,
+      "verify": 0.20000000298023224,
+      "inclusion": 236,
+      "consistency": 283,
+      "checkpoint": 65
+    },
+    {
+      "size": 32,
+      "prior": 15,
+      "make": 1.0999999940395355,
+      "verify": 0.20000000298023224,
+      "inclusion": 236,
+      "consistency": 283,
+      "checkpoint": 65
+    },
+    {
+      "size": 32,
+      "prior": 15,
+      "make": 0.7000000029802322,
+      "verify": 0.09999999403953552,
+      "inclusion": 236,
+      "consistency": 283,
+      "checkpoint": 65
+    },
+    {
+      "size": 32,
+      "prior": 15,
+      "make": 0.7000000029802322,
+      "verify": 0.29999999701976776,
+      "inclusion": 236,
+      "consistency": 283,
+      "checkpoint": 65
+    }
+  ],
+  "controls": {
+    "inclusion": true,
+    "consistency": true,
+    "identity": true,
+    "fork": true,
+    "rollback": true
+  },
+  "artifactChanged": true,
+  "hashPairMs": 0.5,
+  "roots": [
+    "GDtAiOcR+JJL3iy64NPHjj0lr8L2tLa5HBY55akHXA4=",
+    "iu2w+h4dpZD7b0E83zE7A6USzGkiJBBCZq1u0Yj/VxY=",
+    "X3yjE5LqsMr3zEnFZ11hamNisxd4SR9tqEl8h0WUI0Q="
+  ]
+}

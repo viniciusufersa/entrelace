@@ -1,0 +1,91 @@
+{
+  "runtime": "v24.14.1",
+  "trials": [
+    {
+      "profile": "MLS_256_XWING_AES256GCM_SHA512_Ed25519",
+      "delayed": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 3
+        }
+      ],
+      "restored": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 3
+        }
+      ],
+      "delivered": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 2
+        }
+      ],
+      "updated": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "profile": "MLS_256_XWING_AES256GCM_SHA256_MLDSA65",
+      "delayed": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 3
+        }
+      ],
+      "restored": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 3
+        }
+      ],
+      "delivered": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 2
+        }
+      ],
+      "updated": [
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        },
+        {
+          "previousEpochs": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ]
+}

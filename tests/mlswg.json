@@ -1,0 +1,14 @@
+{
+  "cipher_suite": 1,
+  "derive_secret": {
+    "label": "DeriveSecret",
+    "out": "3b08c195a246c4ad469c1d11c10e62890d8fa6b684494ff925409efdb1ff0464",
+    "input": "1a9ce178a53f8752d2513c27efe9c85133f6c0a97f7b35ac200695024a77228e"
+  },
+  "verification": {
+    "content": "cd289cc7ba2869f64f3c32ffd133f500d17abace919a5ffe7faa974200d81932",
+    "label": "SignWithLabel",
+    "pub": "85600e54e5c2919ccbd0742126e5d837cf7a2ba50d75a69b3f35dcfe4a50ffe2",
+    "signature": "996bd223ddb4d55a2b57d85cb2944f21facc95696053ddf66d590060fdc719f4a26c6212ce605414e0d5e66a55921dd99d11122218c35bc23408b0076e8bc40b"
+  }
+}
