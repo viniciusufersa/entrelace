@@ -15,6 +15,16 @@ Procedimentos ensaiados em Windows com Node 24.14.1. Não há operação públic
 
 ## Restaurar tem consequências
 
+Para manutenção planejada, interrompa as escritas, faça a cópia em diretório privado novo e conserve o original. Com os dois conjuntos parados, rode `node apps/server/check-backup.ts <pasta-da-cópia> <banco-de-referência>`. Use uma referência atual, confiável e distinta da cópia. O comando não inicia o servidor. Saída diferente de zero impede a aprovação operacional. Isole qualquer cópia parcial. A pasta existir não indica sucesso.
+
+O verificador compara o resumo de reserva da chave, a integridade SQLite, cada canal e sua testemunha, contas, relações, convites, eventos, reservas, denúncias, filas e caixas. Recusa inclusive inclusões posteriores. A comparação pode ler toda a base. As duas operações [VACUUM INTO](https://www.sqlite.org/lang_vacuum.html) são sequenciais e não congelam o conjunto. O processo de inicialização continua separado dessa verificação. Uma cópia antiga coerente ainda pode ser aberta diretamente ou coincidir com uma referência também revertida.
+
+Sem referência atual, mantenha o serviço isolado. O responsável pela operação deve reconciliar exclusões, revogações, reservas e filas com registros independentes antes de reabrir. Sem evidência suficiente, suspenda a retomada. Não reproduza sessões divergentes. Exija novo estabelecimento autenticado. Um incidente com chave ou cópia exposta exige interromper o acesso, preservar evidências sob restrição e envolver o responsável de segurança.
+
+Para a bancada, o objetivo de perda (RPO) é zero nas paradas planejadas, com escritas suspensas até a comparação. Em desastre, a perda potencial abrange tudo desde a última cópia confiável. Não há limite temporal garantido. O objetivo de retomada (RTO) local é até 15 minutos para verificar, abrir em isolamento e testar login, reservando tempo para intervenção manual. Divergência suspende esse objetivo. [O teste](../tests/backup.test.ts) mede só a abertura até o login e demonstra a perda de um cadastro posterior.
+
+O operador local guarda banco, testemunha e chave em volume cifrado com acesso restrito. A equipe de manutenção responde pelo build e pelas dependências. Custódia de assinatura e resposta a incidentes precisam de responsáveis designados antes da operação externa (#11, #13). O ensaio usa loopback, sem contratação. Uma cópia integral adicional requer aproximadamente outro volume de dados, mais espaço temporário. Dois conjuntos de cerca de 136 MB como na [carga sintética](../research/evidencias/lote-a/carga.json) ocupam cerca de 272 MB antes de folgas e arquivos auxiliares. Para ambiente remoto, estimar armazenamento por retenção, tráfego, certificados e horas de plantão antes de contratar. Exigir TLS, isolamento de ambientes e segredos distintos. Acompanhar contagens agregadas de 429 e 5xx, latência, espaço livre e idade da cópia sem identificadores. Saturação sustentada (#19), disco insuficiente ou falha de verificação impedem abertura pública.
+
 - O servidor volta no tempo. Contas criadas, bloqueios e exclusões feitos depois da cópia se perdem.
 - Conversas MLS mais avançadas no aparelho do que no servidor ficam bloqueadas, de propósito, e precisam de nova sessão.
 - Quem excluiu a conta reaparece se a cópia for anterior. Repita a exclusão antes de reabrir o serviço.

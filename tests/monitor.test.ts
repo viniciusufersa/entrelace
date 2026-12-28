@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { generate } from "../packages/crypto.ts";
+import { checkBackup } from "../apps/server/check-backup.ts";
 
 test("should_detect_divergence_when_external_reference_survives_restart", async () => {
   const dir = mkdtempSync(join(tmpdir(), "monitor-"));
@@ -30,6 +31,7 @@ test("should_detect_divergence_when_external_reference_survives_restart", async 
   }
   const start = run(first);
   assert.equal(start.status, 0);
+  checkBackup(path);
   const pin = start.stdout.trim();
   assert.match(pin, /^[a-f0-9]{64}$/);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(first, "utf8")).session), [
@@ -41,6 +43,7 @@ test("should_detect_divergence_when_external_reference_survives_restart", async 
   const set = (seq: number, closed = false, sid = ticket.sid) =>
     db.prepare("UPDATE channel SET record=?").run(JSON.stringify({ sid, seq, closed }));
   set(3);
+  assert.throws(() => checkBackup(path), /Canal divergente/);
   const next = run(second, first, pin);
   assert.equal(next.status, 0);
   const check = () => run(join(dir, "refused"), second, next.stdout.trim());
