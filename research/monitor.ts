@@ -1,26 +1,10 @@
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { z } from "zod";
+import type { z } from "zod";
 import { handle } from "../packages/schema.ts";
 import { prove, verifyRecord, type IdentityEvent } from "../packages/transparency.ts";
-
-const identity = z.strictObject({
-  name: handle,
-  size: z.int().positive(),
-  root: z.base64().length(44),
-});
-const session = z.strictObject({
-  sid: z.uuidv4(),
-  seq: z.int().nonnegative(),
-  closed: z.boolean(),
-});
-const snapshot = z.strictObject({
-  format: z.literal("entrelace-monitor/1"),
-  accounts: z.tuple([identity, identity]),
-  session,
-});
-const digest = (data: Buffer) => createHash("sha256").update(data).digest("hex");
+import { digest, readPinned, snapshot } from "./checkpoints.ts";
+const session = snapshot.shape.session;
 
 async function observe() {
   const [mode, path, first, second, out, prior, pin] = process.argv.slice(2);
@@ -35,9 +19,7 @@ async function observe() {
   if (names[0] === names[1]) throw Error("Participantes inválidos.");
   let previous: z.infer<typeof snapshot> | undefined;
   if (mode === "check") {
-    const data = readFileSync(prior);
-    if (digest(data) !== pin) throw Error("Referência inválida.");
-    previous = snapshot.parse(JSON.parse(data.toString("utf8")));
+    previous = readPinned(prior, pin);
   }
   const db = new DatabaseSync(path, { readOnly: true });
   try {

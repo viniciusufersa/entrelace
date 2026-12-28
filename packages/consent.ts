@@ -105,12 +105,18 @@ export async function continues(
   current: string,
 ) {
   let { pin, anchor: key } = pinned;
-  for (const r of records) {
-    if (pin === current) break;
-    if (r.from !== pin) continue;
+  if (pin === current) return false;
+  // O servidor pode devolver um prefixo anterior ao ponto fixado. A partir
+  // dele, cada registro precisa continuar exatamente o registro anterior.
+  const start = records.findIndex((record) => record.from === pin);
+  if (start < 0) return false;
+  const seen = new Set([pin]);
+  for (const r of records.slice(start)) {
+    if (r.from !== pin || seen.has(r.to)) return false;
     if (!key || !(await verifyWith(key, continuityData(route, r), r.sig))) return false;
     pin = r.to;
     key = r.next;
+    seen.add(pin);
   }
   return pin === current && pin !== pinned.pin;
 }

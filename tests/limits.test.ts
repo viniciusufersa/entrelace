@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sweep, take } from "../apps/server/limits.ts";
+import { maxTracked, paused, record, sweep, take } from "../apps/server/limits.ts";
 
 test("should_preserve_daily_limit_when_sweeping_after_one_hour", (t) => {
   const hour = 3600000;
@@ -18,4 +18,24 @@ test("should_preserve_daily_limit_when_sweeping_after_one_hour", (t) => {
   now += 24 * hour;
   sweep();
   assert(attempt());
+});
+
+test("should_bound_tracking_when_distinct_keys_exhaust_capacity", (t) => {
+  let now = Date.now() + 10 * 86400000;
+  t.mock.method(Date, "now", () => now);
+  sweep();
+  for (let i = 0; i < maxTracked; i++) {
+    assert(take(`bucket-${i}`, 2));
+    assert(record(`account-${i}`, "local", false));
+  }
+  assert(!take("overflow", 2));
+  assert(paused("new", "local"));
+  assert(!record("new", "local", false));
+  assert(take("bucket-0", 2));
+  assert(!take("bucket-0", 3));
+  now += 86400000;
+  sweep();
+  assert(take("overflow", 2));
+  assert(!paused("new", "local"));
+  assert(record("new", "local", false));
 });
