@@ -1,0 +1,23 @@
+{
+  "app": "1.0.0-experimental.5",
+  "date": "2026-12-28T17:18:57.092Z",
+  "environment": {
+    "runtime": "v24.14.1",
+    "cpu": "AMD Ryzen 7 5700G with Radeon Graphics         "
+  },
+  "boxes": 1000,
+  "parcels": 10000,
+  "databaseBytes": 136171240,
+  "directWritesPerSecond": 644,
+  "requests": 300,
+  "http": {
+    "put": {
+      "p50": 3.369299999998475,
+      "p95": 4.7097000000030675
+    },
+    "take": {
+      "p50": 2.879899999999907,
+      "p95": 4.0789999999979045
+    }
+  }
+}

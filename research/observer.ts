@@ -92,6 +92,15 @@ try {
     db.prepare("SELECT * FROM parcel").all(),
     db.prepare("SELECT * FROM mailbox").all(),
   ]);
+  const columns = Object.fromEntries(
+    ["queue", "relations", "mailbox", "parcel"].map((table) => [
+      table,
+      db
+        .prepare(`PRAGMA table_info(${table})`)
+        .all()
+        .map((column) => String(column.name)),
+    ]),
+  );
   db.close();
   const distinct = (rows: Record<string, unknown>[], key: string) =>
     new Set(rows.map((r) => r[key])).size;
@@ -99,6 +108,8 @@ try {
   const result = {
     version,
     lengths: texts.map((t) => t.length),
+    storedColumns: columns,
+    scope: "Banco sintético. O inventário não mede observação de rede ou memória.",
     hpkeV1: {
       rowsNamingBothAccounts: legacy.filter(
         (r) => accounts.includes(String(r.src)) && accounts.includes(String(r.dst)),
