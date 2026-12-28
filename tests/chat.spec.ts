@@ -207,9 +207,13 @@ test("should_export_when_lab_finishes", async ({ page }, info) => {
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 let child: ChildProcess;
-test.beforeAll(async () => {
+const serverPort = (index: number) => String(4390 + index);
+test.use({
+  baseURL: async ({}, use, info) => use("http://127.0.0.1:" + serverPort(info.parallelIndex)),
+});
+test.beforeAll(async ({}, info) => {
   const server = spawn(process.execPath, ["apps/server/main.ts"], {
-    env: { ...process.env, DB_PATH: ":memory:", PORT: "4290" },
+    env: { ...process.env, DB_PATH: ":memory:", PORT: serverPort(info.parallelIndex) },
     stdio: ["ignore", "pipe", "inherit"],
   });
   child = server;
@@ -220,8 +224,12 @@ test.beforeAll(async () => {
     }),
   ]);
 });
-test.afterAll(() => {
-  child?.kill();
+test.afterAll(async () => {
+  if (child?.exitCode === null && !child.signalCode) {
+    const done = once(child, "exit");
+    child.kill();
+    await done;
+  }
 });
 test("should_isolate_when_browsing_lab_history_and_stopping", async ({ page }, info) => {
   const sends: string[] = [];
@@ -799,6 +807,7 @@ test("should_control_account_when_password_changes_and_account_is_erased", async
   await expect(a.locator("#connection")).toContainText("Conectado");
   await a.click("#login");
   await a.getByText("Excluir conta", { exact: true }).click();
+  await delayConfirmation(a, "erase");
   await a.fill("#erase [name=password]", next);
   await a.click("#erase button[type=submit]");
   await a.click("#askYes");
@@ -819,6 +828,32 @@ test("should_control_account_when_password_changes_and_account_is_erased", async
   expect(errors).toEqual([]);
   await a.close();
   await b.close();
+});
+async function delayConfirmation(page: Page, action: string) {
+  await page.route("**/" + action, async (route) => {
+    const response = await route.fetch();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await route.fulfill({ response });
+  });
+}
+test("should_clear_vault_when_revocation_closes_socket_first", async ({ page }) => {
+  await register(page, "testeRevoga");
+  await delayConfirmation(page, "revoke");
+  await page.click("#login");
+  await page.getByText("Revogar este dispositivo", { exact: true }).click();
+  await page.fill("#revoke [name=password]", password);
+  await page.click("#revoke button[type=submit]");
+  await page.click("#askYes");
+  await expect(page.locator("#begin")).toBeVisible();
+  expect(
+    await page.evaluate(async () => {
+      const open = indexedDB.open("entrelace");
+      await new Promise((resolve) => (open.onsuccess = resolve));
+      const read = open.result.transaction("devices").objectStore("devices").count();
+      await new Promise((resolve) => (read.onsuccess = resolve));
+      return read.result;
+    }),
+  ).toBe(0);
 });
 test("should_record_passkey_limit_when_origin_is_an_ip_address", async ({ page }) => {
   await page.goto("/");

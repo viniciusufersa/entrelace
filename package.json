@@ -1,6 +1,6 @@
 {
   "name": "entrelace",
-  "version": "1.0.0-experimental.4",
+  "version": "1.0.0-experimental.5",
   "description": "Entrelace | Mensageiro experimental e laboratório HPKE",
   "scripts": {
     "build": "tsc && node build.mjs",

@@ -381,7 +381,13 @@ function submit(
     });
   };
 }
+let clearing = false;
+let deferredLock = false;
 function lock() {
+  if (clearing) {
+    deferredLock = true;
+    return;
+  }
   token = "";
   socket?.close();
   location.reload();
@@ -478,7 +484,7 @@ submit("access", async ({ name, password, phrase, code, alias }) => {
   links = sessions(
     box,
     (op) => request("channel", op),
-    async (p) => equal(p, await lookup(p.name)),
+    async (p) => trust.authorized(relation(p.name)) && equal(p, await lookup(p.name)),
     visible,
     render,
   );
@@ -514,15 +520,27 @@ get("leave").onclick = () =>
       lock();
     }
   });
-const revoking = async ({ password }: Record<string, string>) => {
-  await request("revoke", { password });
+async function clearDevice(action: "revoke" | "erase", password: string) {
+  clearing = true;
+  let confirmed = false;
   try {
-    await box.erase();
+    await request(action, { password });
+    confirmed = true;
+    try {
+      await box.erase();
+    } catch {
+      try {
+        sessionStorage.setItem("cleanupFailed", "1");
+      } catch {
+        alert("Não foi possível confirmar a limpeza do cofre local.");
+      }
+    }
   } finally {
-    lock();
+    clearing = false;
+    if (confirmed || deferredLock) lock();
   }
-};
-submit("revoke", revoking, {
+}
+submit("revoke", ({ password }) => clearDevice("revoke", password), {
   title: "Revogar este dispositivo?",
   text: "O cofre deste navegador é apagado, com chaves e histórico. Para voltar, será preciso o código de recuperação.",
   action: "Revogar e apagar",
@@ -541,15 +559,7 @@ submit("password", async ({ password, next, again }) => {
   form("password").reset();
   lock();
 });
-const erasing = async ({ password }: Record<string, string>) => {
-  await request("erase", { password });
-  try {
-    await box.erase();
-  } finally {
-    lock();
-  }
-};
-submit("erase", erasing, {
+submit("erase", ({ password }) => clearDevice("erase", password), {
   title: "Excluir a conta para sempre?",
   text: "Apaga a conta no servidor e o cofre deste navegador. As mensagens que já chegaram aos contatos continuam com eles.",
   action: "Excluir conta e cofre",
@@ -2097,6 +2107,22 @@ async function sync() {
   await links.sync((name) => trust.authorized(relation(name)));
   await privately.sync();
 }
+let syncing = false;
+let requested = false;
+function scheduleSync() {
+  if (syncing) {
+    requested = true;
+    return;
+  }
+  syncing = true;
+  queue(sync).finally(() => {
+    syncing = false;
+    if (requested && token) {
+      requested = false;
+      scheduleSync();
+    }
+  });
+}
 function connect() {
   if (!token) return;
   const ws = new WebSocket(`ws://${location.host}/events`);
@@ -2106,7 +2132,7 @@ function connect() {
     get("connection").textContent = "Conectado ao servidor";
     get("offline").hidden = true;
     get("connection").classList.add("online");
-    queue(sync);
+    scheduleSync();
   };
   ws.onclose = (event) => {
     if (!token) return;
@@ -2118,7 +2144,7 @@ function connect() {
   };
 }
 setInterval(() => {
-  if (token && socket?.readyState === WebSocket.OPEN) queue(sync);
+  if (token && socket?.readyState === WebSocket.OPEN) scheduleSync();
 }, 30000);
 // O servidor só conta pedidos, e a sincronização automática os renova. Quem mede o uso é a página.
 const idle = get<HTMLSelectElement>("idle");
@@ -2157,7 +2183,10 @@ setInterval(() => {
   }
 }, 5000);
 try {
-  if (sessionStorage.getItem("ended")) {
+  if (sessionStorage.getItem("cleanupFailed")) {
+    sessionStorage.removeItem("cleanupFailed");
+    warn("A operação remota foi concluída, mas o cofre local pode permanecer neste navegador.");
+  } else if (sessionStorage.getItem("ended")) {
     sessionStorage.removeItem("ended");
     warn("Sessão encerrada por falta de uso. Entre de novo para continuar.");
   }
