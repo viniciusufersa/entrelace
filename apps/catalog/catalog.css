@@ -1,0 +1,24 @@
+@import "../web/style.css";
+#catalog {
+  max-width: 960px;
+  margin: 0 auto 64px;
+}
+#catalog h1 {
+  font-size: 36px;
+  letter-spacing: -0.04em;
+}
+#catalog section {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s6) 0;
+  border-top: 1px solid var(--line);
+}
+#catalog section > p {
+  color: var(--muted);
+}
+#catalog h2 {
+  font-size: 22px;
+}
+#catalog .drawing {
+  overflow: hidden;
+}
