@@ -98,7 +98,7 @@ export function publish(folder: string, destination: string, privateKey: KeyObje
 // Chave efêmera descartada ao terminar. Demonstra o processo, sem custódia de um emissor real.
 export const demonstrate = (folder: string, destination: string) =>
   publish(folder, destination, generateKeyPairSync("ed25519").privateKey);
-export function check(folder: string, source: string, pin: string) {
+export function check(folder: string, source: string, pin: string, expectedCommit?: string) {
   const key = Buffer.from(readFileSync(join(source, "public.txt"), "utf8"), "base64");
   if (!/^[a-f0-9]{64}$/.test(pin) || digest(key) !== pin)
     throw Error("Referência independente divergente.");
@@ -119,7 +119,22 @@ export function check(folder: string, source: string, pin: string) {
   );
   if (JSON.stringify(sums) !== JSON.stringify(JSON.parse(data.toString("utf8")).sums))
     throw Error("Proveniência de outros artefatos.");
-  return predicate.buildDefinition.resolvedDependencies[0];
+  const [origin, ...locks] = predicate.buildDefinition.resolvedDependencies;
+  const manifestData = JSON.parse(data.toString("utf8"));
+  if (
+    origin.uri !== "git+local:entrelace" ||
+    !/^[a-f0-9]{40}$/.test(origin.digest.gitCommit) ||
+    predicate.buildDefinition.externalParameters.version !== manifestData.version ||
+    JSON.stringify(locks.map((entry: { digest: { sha256: string } }) => entry.digest.sha256)) !==
+      JSON.stringify(manifestData.locks)
+  )
+    throw Error("Proveniência incompatível com o manifesto.");
+  if (
+    expectedCommit !== undefined &&
+    (origin.digest.gitCommit !== expectedCommit || origin.annotations?.modified !== false)
+  )
+    throw Error("Revisão de origem divergente ou modificada.");
+  return origin;
 }
 if (import.meta.main) {
   const [, , mode, dir, extra] = process.argv;
@@ -135,7 +150,7 @@ if (import.meta.main) {
   } else if (mode === "sign" && dir && extra)
     console.log(publish("dist", dir, createPrivateKey(readFileSync(extra))));
   else if (mode === "check" && dir && extra) {
-    const source = check("dist", dir, extra);
+    const source = check("dist", dir, extra, process.argv[5]);
     console.log("Integridade e proveniência conferidas ·", JSON.stringify(source));
   } else
     throw Error("Use demo <pasta>, keygen <arquivo>, sign <pasta> <chave> ou check <pasta> <pin>.");

@@ -1,5 +1,7 @@
 # Distribuição verificável do cliente
 
+Na experimental.5, o último argumento opcional de `node apps/client/main.ts <pasta> <impressão> [commit]` e de `node research/release.ts check <pasta> <impressão> [commit]` fixa também a revisão Git completa. Obtenha ambos os valores por canal independente. Com a revisão fixada, uma declaração de árvore modificada impede a inicialização. Sem ela, versões antigas assinadas pela mesma chave continuam admissíveis. A declaração de origem continua dependendo do emissor. Confira separadamente o build reproduzível.
+
 ## O problema
 
 Num aplicativo web, o servidor que entrega o código pode entregar outro a qualquer momento. SRI não resolve, porque a página que traz os hashes vem da mesma origem.

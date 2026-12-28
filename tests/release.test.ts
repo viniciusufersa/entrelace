@@ -20,6 +20,9 @@ test("should_refuse_when_release_key_signature_or_asset_changes", () => {
   const pin = demonstrate(folder, temp);
   const source = check(folder, temp, pin);
   assert.match(source.digest.gitCommit, /^[a-f0-9]{40}$/);
+  assert.throws(() => check(folder, temp, pin, "0".repeat(40)), /Revisão/);
+  if (!source.annotations.modified)
+    assert.deepEqual(check(folder, temp, pin, source.digest.gitCommit), source);
   const file = join(temp, "provenance.json");
   const original = readFileSync(file, "utf8");
   const envelope = JSON.parse(original);

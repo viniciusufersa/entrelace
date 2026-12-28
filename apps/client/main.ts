@@ -19,7 +19,7 @@ if (
   !(upstream.protocol === "http:" && upstream.hostname === "127.0.0.1")
 )
   throw Error("Servidor remoto exige HTTPS.");
-check(folder, release, pin);
+check(folder, release, pin, process.argv[4]);
 const assets = loadAssets(folder);
 const { sums } = JSON.parse(readFileSync(join(release, "manifest.json"), "utf8"));
 // Confere os bytes em memória, que são os servidos. Mudanças posteriores no disco não têm efeito.
