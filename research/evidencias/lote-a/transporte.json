@@ -1,0 +1,15 @@
+{
+  "scope": "HTTP em loopback, desafio sintético. TLS e redes externas não foram medidos.",
+  "direct": {
+    "successful": 100,
+    "p50": 1.0103000000000293,
+    "p95": 1.6101999999999634
+  },
+  "intermediary": {
+    "successful": 100,
+    "p50": 1.7423000000000002,
+    "p95": 2.914800000000014
+  },
+  "proxyFailureObserved": true,
+  "directAfterFailure": true
+}

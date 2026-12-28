@@ -28,6 +28,8 @@ jobs:
           npm audit --audit-level=moderate
           npm audit --prefix apps/lab/mls --audit-level=moderate
           npm audit signatures
+          npm audit signatures --prefix apps/lab/mls
+          node research/supply-chain.ts
       - name: Procurar segredos, links quebrados e formatação
         run: |
           npm run secrets

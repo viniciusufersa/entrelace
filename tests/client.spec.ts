@@ -1,6 +1,14 @@
 import { spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -96,6 +104,26 @@ test("should_refuse_when_script_is_injected_or_asset_changes", async ({ page }) 
   });
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("Artefato ou lockfile divergente");
+});
+
+test("should_refuse_when_standalone_provenance_or_revision_changes", () => {
+  const run = (folder: string, revision?: string) =>
+    spawnSync(
+      process.execPath,
+      ["research/verify-client.mjs", baseURL, folder, pin, ...(revision ? [revision] : [])],
+      { encoding: "utf8", timeout: 15000 },
+    );
+  expect(run(temp).status).toBe(0);
+  expect(run(temp, "0".repeat(40)).status).toBe(1);
+  const altered = mkdtempSync(join(tmpdir(), "provenance-"));
+  for (const name of ["public.txt", "signature.txt", "manifest.json", "provenance.json"])
+    copyFileSync(join(temp, name), join(altered, name));
+  const envelope = JSON.parse(readFileSync(join(altered, "provenance.json"), "utf8"));
+  envelope.payload = Buffer.from("{}").toString("base64");
+  writeFileSync(join(altered, "provenance.json"), JSON.stringify(envelope));
+  const result = run(altered);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("proveniência inválida");
 });
 test("should_end_the_request_when_the_data_server_stops_mid_response", async () => {
   // Servidor sintético que promete mais do que envia e corta a conexão.

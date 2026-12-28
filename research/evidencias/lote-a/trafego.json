@@ -1,0 +1,116 @@
+{
+  "scope": "Modelo sintético de entrega em intervalos. Um quadro por mensagem, sem tráfego de cobertura.",
+  "seeds": {
+    "train": 1729,
+    "evaluation": 2718
+  },
+  "samples": 300,
+  "senders": 4,
+  "frameBytes": 12466,
+  "windows": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "results": [
+    {
+      "intervalMs": 50,
+      "slotMs": 0,
+      "windowMs": 100,
+      "correct": 183,
+      "wrong": 117,
+      "missed": 0,
+      "f1": 0.61,
+      "precision": 0.61,
+      "falsePositiveRate": 0.13,
+      "latencyMs": {
+        "p50": 47,
+        "p95": 95
+      },
+      "modeledBytes": 3739800
+    },
+    {
+      "intervalMs": 50,
+      "slotMs": 1000,
+      "windowMs": 2000,
+      "correct": 64,
+      "wrong": 236,
+      "missed": 0,
+      "f1": 0.21333333333333335,
+      "precision": 0.21333333333333335,
+      "falsePositiveRate": 0.26222222222222225,
+      "latencyMs": {
+        "p50": 586,
+        "p95": 1004
+      },
+      "modeledBytes": 3739800
+    },
+    {
+      "intervalMs": 200,
+      "slotMs": 0,
+      "windowMs": 100,
+      "correct": 273,
+      "wrong": 27,
+      "missed": 0,
+      "f1": 0.91,
+      "precision": 0.91,
+      "falsePositiveRate": 0.03,
+      "latencyMs": {
+        "p50": 47,
+        "p95": 95
+      },
+      "modeledBytes": 3739800
+    },
+    {
+      "intervalMs": 200,
+      "slotMs": 1000,
+      "windowMs": 1000,
+      "correct": 114,
+      "wrong": 186,
+      "missed": 0,
+      "f1": 0.38,
+      "precision": 0.38,
+      "falsePositiveRate": 0.20666666666666667,
+      "latencyMs": {
+        "p50": 540,
+        "p95": 992
+      },
+      "modeledBytes": 3739800
+    },
+    {
+      "intervalMs": 1000,
+      "slotMs": 0,
+      "windowMs": 100,
+      "correct": 296,
+      "wrong": 4,
+      "missed": 0,
+      "f1": 0.9866666666666667,
+      "precision": 0.9866666666666667,
+      "falsePositiveRate": 0.0044444444444444444,
+      "latencyMs": {
+        "p50": 47,
+        "p95": 95
+      },
+      "modeledBytes": 3739800
+    },
+    {
+      "intervalMs": 1000,
+      "slotMs": 1000,
+      "windowMs": 2000,
+      "correct": 236,
+      "wrong": 64,
+      "missed": 0,
+      "f1": 0.7866666666666666,
+      "precision": 0.7866666666666666,
+      "falsePositiveRate": 0.07111111111111111,
+      "latencyMs": {
+        "p50": 547,
+        "p95": 1001
+      },
+      "modeledBytes": 3739800
+    }
+  ]
+}

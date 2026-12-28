@@ -83,7 +83,7 @@ async function confirmed(name: string, password: string, address: string) {
   try {
     const u = account(name);
     const ok = !!u && (await matches(password, u.salt, u.digest));
-    record(name, address, ok);
+    if (!record(name, address, ok)) throw new Failure(429);
     if (!ok || account(name)?.digest !== u.digest) throw new Failure(403);
     return u;
   } finally {
@@ -99,7 +99,7 @@ async function authenticate(action: string, input: unknown, address: string) {
       if (paused(name, address)) throw new Failure(429);
       const target = people.route(name);
       const ok = !!target && account(target)?.recovery === hash(code);
-      record(name, address, ok);
+      if (!record(name, address, ok)) throw new Failure(429);
       if (!ok) throw new Failure(401);
       return { route: target, pin: lastPin(target) };
     }
@@ -110,7 +110,7 @@ async function authenticate(action: string, input: unknown, address: string) {
       const name = people.route(access) ?? "";
       const u = account(name);
       const ok = await matches(password, u?.salt ?? token(), u?.digest ?? token());
-      record(access, address, ok && !!u?.device);
+      if (!record(access, address, ok && !!u?.device)) throw new Failure(429);
       const latest = account(name);
       if (
         !ok ||

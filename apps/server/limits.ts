@@ -1,14 +1,18 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { enough } from "../../packages/work.ts";
 const minute = 60000;
-type Bucket = { left: number; at: number; period: number };
+// Ao esgotar o espaço, novas entradas são recusadas.
+export const maxTracked = 20000;
+type Bucket = { left: number; at: number; period: number; max: number };
 const buckets = new Map<string, Bucket>();
 // Reposição contínua. Evita rajadas dobradas na virada de uma janela fixa.
 export function take(key: string, max: number, period = minute) {
   const now = Date.now();
-  const b = buckets.get(key) ?? { left: max, at: now, period };
-  b.left = Math.min(max, b.left + ((now - b.at) * max) / period);
-  b.at = now;
+  if (!buckets.has(key) && buckets.size >= maxTracked) return false;
+  const b = buckets.get(key) ?? { left: max, at: now, period, max };
+  if (b.max !== max || b.period !== period) return false;
+  b.left = Math.min(max, b.left + (Math.max(0, now - b.at) * max) / period);
+  b.at = Math.max(b.at, now);
   buckets.set(key, b);
   if (b.left < 1) return false;
   b.left--;
@@ -24,17 +28,20 @@ const subject = (access: string, address: string) =>
     .digest("base64");
 export function paused(access: string, address: string) {
   const f = failures.get(subject(access, address));
+  if (!f && failures.size >= maxTracked) return true;
   return !!f && f.count >= tolerated && f.until > Date.now();
 }
 export function record(access: string, address: string, ok: boolean) {
   const key = subject(access, address);
   if (ok) {
     failures.delete(key);
-    return;
+    return true;
   }
   const prior = failures.get(key);
+  if (!prior && failures.size >= maxTracked) return false;
   const count = prior && prior.until > Date.now() ? prior.count + 1 : 1;
   failures.set(key, { count, until: Date.now() + pause });
+  return true;
 }
 const secret = randomBytes(32);
 const spent = new Map<string, number>();
@@ -44,6 +51,7 @@ export function challenge() {
   return `${value}.${seal(value)}`;
 }
 export function redeem(proof: { challenge: string; nonce: number }) {
+  if (spent.size >= maxTracked) return false;
   const [id, until, tag] = proof.challenge.split(".");
   const expected = Buffer.from(seal(`${id}.${until}`));
   const given = Buffer.from(tag ?? "");
