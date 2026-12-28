@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { createServer, request as plain, type IncomingMessage } from "node:http";
 import { request as secure } from "node:https";
 import { join } from "node:path";
+import { pipeline } from "node:stream";
 import { WebSocket, WebSocketServer } from "ws";
 import { check } from "../../research/release.ts";
 import { loadAssets, protect } from "../server/policy.ts";
@@ -58,12 +59,14 @@ const server = createServer((req, res) => {
       // Só o estado e o corpo JSON atravessam. Cabeçalhos do servidor não chegam à página.
       res.statusCode = answer.statusCode ?? 502;
       res.setHeader("Content-Type", "application/json");
-      answer.pipe(res);
+      // Se a resposta parar no meio, a conexão com a página também termina. Com pipe ela ficaria presa.
+      pipeline(answer, res, () => {});
     },
   );
   out.on("timeout", () => out.destroy());
   out.on("error", () => {
-    if (!res.headersSent) res.statusCode = 502;
+    if (res.headersSent) return res.destroy();
+    res.statusCode = 502;
     res.end("{}");
   });
   let size = 0;
