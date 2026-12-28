@@ -1,0 +1,2 @@
+{"suite":"0x0001","epochs":[1,2],"bidirectional":true,"unsupportedBC":["0xf00d","0xf017"],"sizes":{"keyPackage":289,"welcome":792,"ts1":354,"java1":170,"update":322,"commit":604,"ts2":354,"java2":170}}
+{"profile":"v3","kem":"0x647a","bc":"1.87","results":[{"envelope":"vetor congelado","tsToJava":true,"wrongBoxRefused":true,"javaToTs":true},{"envelope":"envelope novo","tsToJava":true,"wrongBoxRefused":true,"javaToTs":true}]}
