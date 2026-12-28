@@ -17,6 +17,8 @@ export async function demonstration() {
   const duplicate = repeated(seen, envelope);
   const fresh = await seal(a, b.device, text);
   return {
+    // Envelope público, igual ao que passaria pelo servidor.
+    envelope,
     id: envelope.id,
     encBytes: details.encBytes,
     bodyBytes: details.bodyBytes,

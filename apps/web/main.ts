@@ -23,24 +23,24 @@ import {
   repeated,
 } from "../../packages/crypto.ts";
 import { vault, type Message } from "../../packages/vault.ts";
-import { draw } from "./art.ts";
-import { openLab, setupLab } from "./lab.ts";
-import { ask } from "./ask.ts";
-import { setupStory } from "./story.ts";
-import { setupConcepts } from "./concepts.ts";
+import { draw } from "./drawing/hero.ts";
+import { glyph, type Glyph } from "./drawing/glyphs.ts";
+import { openLab, setupLab } from "./views/lab.ts";
+import { ask } from "./ui/ask.ts";
+import { copier, el, icon } from "./ui/dom.ts";
+import { access } from "./views/access.ts";
+import { anatomy } from "./views/anatomy.ts";
+import { architecture } from "./views/architecture.ts";
+import { home } from "./views/home.ts";
+import { inspection } from "./views/inspector.ts";
+import { journey } from "./views/journey.ts";
+import { encapsulation, towers } from "./views/kem.ts";
+import { method } from "./views/method.ts";
+import { visibility } from "./views/visibility.ts";
 import { version } from "../../packages/version.ts";
 const unnamed = "Pessoa sem pseudônimo";
 function get<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
-}
-function icon(name: string) {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(ns, "use");
-  use.setAttribute("href", `#i-${name}`);
-  svg.append(use);
-  return svg;
 }
 const form = (id: string) => get<HTMLFormElement>(id);
 const modal = get<HTMLDialogElement>("verify");
@@ -128,9 +128,28 @@ get("theme").onclick = () =>
 for (const b of document.querySelectorAll<HTMLElement>("#themes button"))
   b.onclick = () => chooseTheme(b.dataset.theme ?? "system");
 get("appVersion").textContent = version;
-setupStory();
-setupConcepts();
+home();
+architecture();
+journey();
+visibility(document.querySelector("#views .viewHost") as HTMLElement);
+get("homeTowers").append(towers().svg);
+method();
 setupLab();
+for (const input of document.querySelectorAll(".switch input"))
+  input.setAttribute("role", "switch");
+const illustrate = access();
+for (const holder of document.querySelectorAll<HTMLElement>("span[data-glyph]"))
+  holder.append(glyph(holder.dataset.glyph as Glyph));
+// Os códigos do perfil ficam em um painel. A confirmação precisa aparecer nele mesmo.
+for (const id of ["theirs", "own"])
+  get(id).after(copier(() => get(id).textContent ?? "", "Copiar código"));
+// Escape dispensa a dica de um botão até o próximo movimento.
+addEventListener("keydown", (e) => {
+  document.body.classList.toggle("untipped", e.key === "Escape");
+});
+addEventListener("pointermove", () => document.body.classList.remove("untipped"), {
+  passive: true,
+});
 for (const b of document.querySelectorAll<HTMLElement>("[data-page]"))
   b.onclick = () => {
     if (b.dataset.open) openLab(b.dataset.open);
@@ -175,6 +194,7 @@ function auth(next: string, lead = leads[next]) {
   accessInput.value = creating ? identifier("a") : "";
   get<HTMLInputElement>("recoveryInput").required = recover;
   passwordInput.autocomplete = login ? "current-password" : "new-password";
+  illustrate(next);
   page("auth");
   (creating ? passwordInput : recover ? get("recoveryInput") : accessInput).focus();
 }
@@ -1356,60 +1376,23 @@ const meaning = {
   Entregue: "O servidor informou que o navegador do contato a recebeu. Não indica leitura.",
   Recebida: "Aberta neste navegador.",
 };
+const profileOf = (m: Message) =>
+  m.mls
+    ? "MLS experimental, 0xf00d"
+    : m.relay
+      ? "Relação independente, envelope v3"
+      : m.proof
+        ? "HPKE v1, um contexto por mensagem"
+        : "Sem registro do perfil";
+// Só apresenta o que foi guardado no envio ou na abertura. Nada é recalculado como se fosse prova.
 async function inspect(m: Message) {
-  const root = get("proof");
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.className = "outline";
-  copy.textContent = "Copiar texto";
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(m.text);
-      copy.textContent = "Texto copiado";
-    } catch {
-      copy.textContent = "Selecione o texto na conversa";
-    }
-  };
-  root.replaceChildren(copy);
-  const group = (title: string) => {
-    const h = document.createElement("h3");
-    h.textContent = title;
-    root.append(h);
-  };
-  const row = (name: string, value: string) => {
-    const dt = document.createElement("strong"),
-      dd = document.createElement("div");
-    dt.textContent = name;
-    dd.textContent = value;
-    root.append(dt, dd);
-  };
-  group("Mensagem");
-  row("Identificador", m.id);
+  const view = inspection(get("proof"), m.status, !m.relay);
+  const { row, title } = view;
   row("Estado", `${m.status} · ${day(m.time)} às ${clock(m.time)}. ${meaning[m.status]}`);
-  if (m.checkpoint) {
-    row(
-      "Registro de identidade",
-      `Inclusão verificada · versão ${m.checkpoint.size} · ${m.checkpoint.root}`,
-    );
-    row(
-      "Continuidade",
-      m.mls
-        ? "Posição, referência local e controle de continuidade do servidor no processamento. A testemunha compartilha o servidor."
-        : "Perfil sem estado MLS.",
-    );
-    row(
-      "Limite",
-      "Compare a raiz por outro canal. O primeiro registro pode apresentar uma visão isolada.",
-    );
-  } else row("Transparência", "Sem checkpoint registrado nesta mensagem.");
+  row("Perfil", profileOf(m));
+  const current = known(m.peer);
   if (m.mls) {
     const p = m.mls;
-    group("MLS experimental · 0xf00d");
-    row("Versões", `Aplicação ${p.app} · MLS 1.0 · envelope v2`);
-    row("Sessão", p.sid);
-    row("Estado MLS", `Época ${p.epoch} · geração ${p.generation} · posição ${p.seq}`);
-    row("Perfil", "X-Wing · HKDF-SHA512 · AES-256-GCM · Ed25519");
-    const current = known(m.peer);
     row(
       "Identidade",
       current && (await fingerprint(current)) === p.pin
@@ -1422,12 +1405,201 @@ async function inspect(m: Message) {
         ? "Assinatura e autenticação verificadas pelo cliente MLS."
         : "Cifrada e assinada aqui. Recibo do servidor não comprova leitura.",
     );
+    view.in(1);
     const encoded = 4 * Math.ceil(p.binary / 3);
+    view.add(
+      anatomy(`Quadro transmitido, ${p.json} B`, [
+        {
+          name: "Quadro MLS",
+          bytes: p.binary,
+          kind: "violet",
+          text: "Mensagem privada em formato binário. A assinatura e a tag ficam dentro dela.",
+        },
+        {
+          name: "Base64",
+          bytes: encoded - p.binary,
+          kind: "tint",
+          text: "Acréscimo da conversão para texto.",
+        },
+        {
+          name: "JSON",
+          bytes: p.json - encoded,
+          text: "Campos e sintaxe do transporte, legíveis para o servidor.",
+        },
+      ]),
+    );
     row(
       "Quadro MLS",
       `${p.binary} B binários · ${encoded} B em Base64 · ${p.json - encoded} B de campos e sintaxe JSON · total ${p.json} B sem HTTP. Assinatura e tag internas ao quadro.`,
     );
-    group("Alcance da evidência");
+    row("Estado MLS", `Época ${p.epoch} · geração ${p.generation} · posição ${p.seq}`);
+    row("Sessão", p.sid);
+    row("Suíte", "X-Wing · HKDF-SHA512 · AES-256-GCM · Ed25519");
+    row("Versões", `Aplicação ${p.app} · MLS 1.0 · envelope v2`);
+  } else if (m.relay) {
+    const p = m.relay;
+    row(
+      "Identidade do contato",
+      privately.get(m.peer)?.pins.at(-1) === p.pin
+        ? "Coincide com as chaves atuais desta relação."
+        : "Chaves anteriores desta relação, renovadas com assinatura.",
+    );
+    row(
+      "Integridade",
+      m.status === "Recebida"
+        ? "As duas assinaturas e a tag autenticada foram verificadas ao receber."
+        : "Cifrada e assinada aqui. Não há recibo de entrega neste perfil.",
+    );
+    view.in(1);
+    view.add(
+      anatomy("Envelope v3", [
+        {
+          name: "X-Wing",
+          bytes: encapsulation.both,
+          kind: "violet",
+          text: "Encapsulamento para a chave do contato nesta relação.",
+        },
+        {
+          name: "Corpo",
+          bytes: p.body,
+          kind: "teal",
+          text: "Conteúdo, duas assinaturas e preenchimento, com a tag. O tamanho é o mesmo para toda a classe.",
+        },
+      ]),
+    );
+    row(
+      "Tamanho",
+      `Corpo de ${p.body} B, igual ao de outras mensagens da mesma classe. Envelope de ${p.bytes} B.`,
+    );
+    if (p.position)
+      row(
+        "Posição",
+        p.gap
+          ? `${p.position} · fora da sequência esperada. Pode faltar mensagem.`
+          : `${p.position} · na sequência esperada.`,
+      );
+    row("Suíte", "HPKE Base · X-Wing · HKDF-SHA-256 · AES-256-GCM · Ed25519 e ML-DSA-65");
+    row("Versões", `Aplicação ${p.app} · envelope v3`);
+  } else if (m.proof) {
+    const p = m.proof;
+    row(
+      `Identidade de ${labelFor(m.peer)}`,
+      current && p.peerHash === (await fingerprint(current))
+        ? "Coincide com a identidade conferida localmente."
+        : "Diferente da identidade local atual.",
+    );
+    row(
+      "Integridade",
+      p.direction === "opened"
+        ? "Assinatura e tag autenticada verificadas ao receber."
+        : "Cifrada e assinada aqui. Abertura remota não comprovada.",
+    );
+    view.in(1);
+    const parts = composition(p);
+    if (parts) {
+      view.add(
+        anatomy(`Material binário, ${parts.binary} B`, [
+          {
+            name: "X-Wing",
+            bytes: parts.enc,
+            kind: "violet",
+            text: "Encapsulamento para a chave de quem recebe.",
+          },
+          {
+            name: "Texto cifrado",
+            bytes: parts.cipher,
+            kind: "teal",
+            text: "Tem o mesmo tamanho do texto em bytes.",
+          },
+          {
+            name: "Tag",
+            bytes: parts.tag,
+            kind: "tint",
+            text: "Autenticação. Qualquer alteração impede a abertura.",
+          },
+          {
+            name: "Assinatura",
+            bytes: parts.signatureBytes,
+            kind: "violet",
+            text: "Ed25519, sobre todo o envelope.",
+          },
+        ]),
+      );
+      const detail = el("details");
+      detail.append(el("summary", "Composição em bytes"));
+      const add = (name: string, count: number, total: number) => {
+        const label = el("label", `${name} · ${count} B`);
+        const meter = el("meter");
+        meter.min = 0;
+        meter.max = total;
+        meter.value = count;
+        label.append(meter);
+        detail.append(label);
+      };
+      detail.append(el("strong", `Material binário · ${parts.binary} B`));
+      add("Encapsulamento", parts.enc, parts.binary);
+      add("Carga cifrada", parts.cipher, parts.binary);
+      add("Tag AES-GCM", parts.tag, parts.binary);
+      add("Assinatura", parts.signatureBytes, parts.binary);
+      detail.append(el("strong", `Transporte JSON · ${p.bytes} B`));
+      add("Campos binários em Base64", parts.base64, p.bytes);
+      add("Metadados e sintaxe JSON", parts.metadata, p.bytes);
+      detail.append(
+        el(
+          "p",
+          `Base64 acrescenta ${parts.expansion} B aos três campos binários. As duas impressões já estão incluídas nos metadados. Sem HTTP.`,
+        ),
+      );
+      view.add(detail);
+    }
+    row(
+      "Envelope JSON",
+      `${p.bytes} B · encapsulamento ${p.encBytes} B · corpo com tag ${p.bodyBytes} B`,
+    );
+    row(
+      "Suíte do perfil v1",
+      `HPKE Base · ${[p.kem, p.kdf, p.aead].map((id) => `0x${id.toString(16).padStart(4, "0")}`).join(" / ")}`,
+    );
+    row("Estabelecimento", p.kem === 0x647a ? "X-Wing · X25519 + ML-KEM-768" : `KEM ${p.kem}`);
+    row(
+      "Derivação e cifra",
+      (p.kdf === 1 ? "HKDF-SHA-256" : `KDF ${p.kdf}`) +
+        " · " +
+        (p.aead === 2 ? "AES-256-GCM" : `AEAD ${p.aead}`),
+    );
+    row("Assinatura", p.signature);
+    row(
+      "Versões",
+      `${p.app ? `Aplicação ${p.app}` : "Aplicação sem versão registrada"} · protocolo Entrelace v1 · envelope v${p.v}`,
+    );
+  } else {
+    row(
+      "Registro anterior à v0.2",
+      "Sem evidências locais suficientes para reconstituir a validação.",
+    );
+    view.in(1);
+    row("Estrutura", "Não registrada para esta mensagem.");
+  }
+  row("Identificador", m.id);
+  view.in(0);
+  view.add(copier(() => m.text, "Copiar texto"));
+  view.in(2);
+  title("Registro de identidades");
+  if (m.checkpoint) {
+    row("Inclusão", `Inclusão verificada · versão ${m.checkpoint.size} · ${m.checkpoint.root}`);
+    row(
+      "Continuidade",
+      m.mls
+        ? "Posição, referência local e controle de continuidade do servidor no processamento. A testemunha compartilha o servidor."
+        : "Perfil sem estado MLS.",
+    );
+    row(
+      "Limite",
+      "Compare a raiz por outro canal. O primeiro registro pode apresentar uma visão isolada.",
+    );
+  } else row("Transparência", "Sem checkpoint registrado nesta mensagem.");
+  title("Alcance da evidência");
+  if (m.mls) {
     row("Especificação", "MLS prevê evolução por geração e época. A suíte é privada.");
     row("Interoperabilidade", "Verificada apenas no controle 0x0001. Esta mensagem usa 0xf00d.");
     row(
@@ -1438,39 +1610,7 @@ async function inspect(m: Message) {
       "Limites",
       "Em ensaio, mensagem lida não reabriu com o estado posterior, e uma cópia perdeu acesso quando a parte exposta renovou. Atacante ativo não ensaiado. Confiança no cliente web e no servidor de continuidade.",
     );
-    inspector.showModal();
-    return;
-  }
-  if (m.relay) {
-    const p = m.relay;
-    const r = privately.get(m.peer);
-    group("Relação independente · envelope v3");
-    row("Versões", `Aplicação ${p.app} · envelope v3`);
-    row("Perfil", "HPKE Base · X-Wing · HKDF-SHA-256 · AES-256-GCM · Ed25519 e ML-DSA-65");
-    row(
-      "Integridade",
-      m.status === "Recebida"
-        ? "As duas assinaturas e a tag autenticada foram verificadas ao receber."
-        : "Cifrada e assinada aqui. Não há recibo de entrega neste perfil.",
-    );
-    row(
-      "Identidade do contato",
-      r?.pins.at(-1) === p.pin
-        ? "Coincide com as chaves atuais desta relação."
-        : "Chaves anteriores desta relação, renovadas com assinatura.",
-    );
-    if (p.position)
-      row(
-        "Posição",
-        p.gap
-          ? `${p.position} · fora da sequência esperada. Pode faltar mensagem.`
-          : `${p.position} · na sequência esperada.`,
-      );
-    row(
-      "Tamanho",
-      `Corpo de ${p.body} B, igual ao de outras mensagens da mesma classe. Envelope de ${p.bytes} B.`,
-    );
-    group("Alcance da evidência");
+  } else if (m.relay) {
     row(
       "O servidor armazena",
       "Digest da caixa, corpo cifrado e dia. Não armazena contas, remetente nem hora.",
@@ -1479,93 +1619,15 @@ async function inspect(m: Message) {
       "Limites",
       "Endereço de rede e horário continuam visíveis a quem controla o servidor. A chave de recepção só muda ao renovar. Sem forward secrecy por mensagem. Composição sem auditoria.",
     );
-    inspector.showModal();
-    return;
-  }
-  const p = m.proof;
-  if (!p)
-    row(
-      "Registro anterior à v0.2",
-      "Sem evidências locais suficientes para reconstituir a validação.",
-    );
-  else {
-    const contact = known(m.peer);
-    const matches = contact && p.peerHash === (await fingerprint(contact));
-    row(
-      "Integridade",
-      p.direction === "opened"
-        ? "Assinatura e tag autenticada verificadas ao receber."
-        : "Cifrada e assinada aqui. Abertura remota não comprovada.",
-    );
-    row(
-      "Envelope JSON",
-      `${p.bytes} B · encapsulamento ${p.encBytes} B · corpo com tag ${p.bodyBytes} B`,
-    );
-    const parts = composition(p);
-    if (parts) {
-      const detail = document.createElement("details");
-      const title = document.createElement("summary");
-      title.textContent = "Composição em bytes";
-      detail.append(title);
-      const add = (name: string, count: number, total: number) => {
-        const label = document.createElement("label");
-        label.textContent = `${name} · ${count} B`;
-        const meter = document.createElement("meter");
-        meter.min = 0;
-        meter.max = total;
-        meter.value = count;
-        label.append(meter);
-        detail.append(label);
-      };
-      const heading = (s: string) => {
-        const h = document.createElement("strong");
-        h.textContent = s;
-        detail.append(h);
-      };
-      heading(`Material binário · ${parts.binary} B`);
-      add("Encapsulamento", parts.enc, parts.binary);
-      add("Carga cifrada", parts.cipher, parts.binary);
-      add("Tag AES-GCM", parts.tag, parts.binary);
-      add("Assinatura", parts.signatureBytes, parts.binary);
-      heading(`Transporte JSON · ${p.bytes} B`);
-      add("Campos binários em Base64", parts.base64, p.bytes);
-      add("Metadados e sintaxe JSON", parts.metadata, p.bytes);
-      const note = document.createElement("p");
-      note.textContent = `Base64 acrescenta ${parts.expansion} B aos três campos binários. As duas impressões já estão incluídas nos metadados. Sem HTTP.`;
-      detail.append(note);
-      root.append(detail);
-    }
-    group("Contexto deste envio");
-    row(
-      `Identidade de ${labelFor(m.peer)}`,
-      matches
-        ? "Coincide com a identidade conferida localmente."
-        : "Diferente da identidade local atual.",
-    );
-    row(
-      "Versões",
-      `${p.app ? `Aplicação ${p.app}` : "Aplicação sem versão registrada"} · protocolo Entrelace v1 · envelope v${p.v}`,
-    );
-    row(
-      "Suíte do perfil v1",
-      `HPKE Base · ${[p.kem, p.kdf, p.aead].map((id) => `0x${id.toString(16).padStart(4, "0")}`).join(" / ")}`,
-    );
+  } else {
     row("Sessão", "Contexto independente. Sem identificador persistente ou atualização de época.");
-    row("Estabelecimento", p.kem === 0x647a ? "X-Wing · X25519 + ML-KEM-768" : `KEM ${p.kem}`);
-    row(
-      "Derivação e cifra",
-      (p.kdf === 1 ? "HKDF-SHA-256" : `KDF ${p.kdf}`) +
-        " · " +
-        (p.aead === 2 ? "AES-256-GCM" : `AEAD ${p.aead}`),
-    );
-    row("Assinatura", p.signature);
-    group("Limites da arquitetura");
     row(
       "Sem ratchet",
       "Cada envio usa outro contexto. A chave receptora é estática. A assinatura é clássica. O recibo vem do servidor.",
     );
   }
   inspector.showModal();
+  inspector.scrollTop = 0;
 }
 get("dismiss").onclick = () => inspector.close();
 const composer = form("composer").querySelector("textarea") as HTMLTextAreaElement;
@@ -1631,8 +1693,23 @@ const guidance = {
   closed: "Escolha como continuar antes de enviar.",
 };
 let shown = "";
+// Em situação normal a proteção é um painel sobre a conversa e sai com Escape ou toque fora.
+// Quando pede uma decisão, fica no fluxo e não some.
+const protection = get<HTMLDetailsElement>("session");
+const settle = () => {
+  if (protection.dataset.tone === "calm") protection.open = false;
+};
+addEventListener("pointerdown", (e) => {
+  const at = e.target as Element;
+  if (protection.open && !protection.contains(at) && !at.closest("dialog")) settle();
+});
+protection.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || protection.dataset.tone !== "calm" || !protection.open) return;
+  settle();
+  protection.querySelector("summary")?.focus();
+});
 function describe(state: string, help: string, attention: boolean) {
-  const panel = get<HTMLDetailsElement>("session");
+  const panel = protection;
   get("sessionState").textContent = state;
   get("sessionLabel").hidden = get("sessionLabel").textContent === state;
   get("sessionHelp").textContent = help;
@@ -1662,7 +1739,7 @@ function sessionBar() {
       : closedLabel(own);
     for (const id of ["activate", "renew", "finish", "legacy", "refresh"]) get(id).hidden = true;
     describe(
-      active ? "Cifrada de ponta a ponta · relação independente" : closedLabel(own),
+      active ? "Cifrada de ponta a ponta" : closedLabel(own),
       active
         ? "O servidor não registra este vínculo. As chaves podem ser renovadas no perfil do contato."
         : "O histórico continua neste navegador. Para voltar a conversar, crie outro convite.",
@@ -1691,7 +1768,7 @@ function sessionBar() {
     legacy: "Cifrada de ponta a ponta",
     invited: "Seu contato propôs outra proteção",
     waiting: "Aguardando confirmação do contato",
-    active: "Cifrada de ponta a ponta · chaves avançam a cada mensagem",
+    active: "Cifrada de ponta a ponta",
     blocked: "Envio bloqueado · a sessão perdeu a sequência",
     closed: "Sessão encerrada · escolha como continuar",
   };
@@ -1852,6 +1929,7 @@ function messages() {
     if (!old.has(m.id) && !out) arrived++;
     const p = put(m.id, () => bubble(m));
     p.classList.toggle("out", out);
+    p.classList.toggle("waiting", m.status === "Pendente");
     p.classList.toggle(
       "joined",
       !!last &&
@@ -1861,7 +1939,11 @@ function messages() {
     );
     const label = out ? `${clock(m.time)} · ${m.status}` : clock(m.time);
     const details = p.querySelector("button");
-    if (details && details.textContent !== label) details.textContent = label;
+    if (details && details.textContent !== label) {
+      const sign = { Pendente: "wait", Enviada: "sent", Entregue: "arrived" }[m.status as string];
+      details.replaceChildren(label, ...(sign ? [icon(sign)] : []));
+      details.dataset.state = m.status;
+    }
     last = m;
   }
   if (!last)
@@ -2080,3 +2162,17 @@ try {
     warn("Sessão encerrada por falta de uso. Entre de novo para continuar.");
   }
 } catch {}
+
+// A lista de seções da conta acompanha a rolagem.
+const rail = [...document.querySelectorAll<HTMLAnchorElement>(".rail a")];
+const seen = new IntersectionObserver(
+  (entries) => {
+    const top = entries.find((x) => x.isIntersecting);
+    if (!top) return;
+    for (const link of rail)
+      if (link.hash === `#${top.target.id}`) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+  },
+  { rootMargin: "-20% 0px -70% 0px" },
+);
+for (const link of rail) seen.observe(get(link.hash.slice(1)));

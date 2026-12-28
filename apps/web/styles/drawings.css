@@ -1,0 +1,439 @@
+/* Desenho técnico. Cada sólido recebe quatro cores: topo, esquerda, direita e traço. */
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.drawing text {
+  font-family: Manrope, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+.drawing .name {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.drawing .tiny {
+  font-size: 10px;
+  font-weight: 700;
+}
+.drawing .ask {
+  font-size: 22px;
+  font-weight: 700;
+}
+.solid {
+  --t: var(--face);
+  --l: var(--faceLeft);
+  --r: var(--faceRight);
+  --k: var(--edge);
+  --m: var(--edge);
+}
+.solid.tint {
+  --t: var(--hover);
+}
+.solid.violet {
+  --t: var(--violetTop);
+  --l: var(--violet);
+  --r: var(--violetDeep);
+  --k: var(--violetDeep);
+}
+.solid.teal {
+  --t: var(--greenTop);
+  --l: var(--green);
+  --r: var(--greenDeep);
+  --k: var(--greenDeep);
+}
+.solid.accent {
+  --t: var(--accent);
+  --l: color-mix(in srgb, var(--accent) 82%, #0a0a28);
+  --r: color-mix(in srgb, var(--accent) 66%, #0a0a28);
+  --k: color-mix(in srgb, var(--accent) 66%, #0a0a28);
+  --m: var(--on);
+}
+.solid.warn {
+  --t: color-mix(in srgb, var(--warn) 18%, var(--face));
+  --l: color-mix(in srgb, var(--warn) 30%, var(--face));
+  --r: color-mix(in srgb, var(--warn) 44%, var(--face));
+  --k: var(--warn);
+  --m: var(--warn);
+}
+.solid.ghost {
+  --t: none;
+  --l: none;
+  --r: none;
+}
+.solid.ghost > path {
+  stroke-dasharray: 3 4;
+}
+.solid path,
+.part path,
+.drawing > g > path,
+.drawing .line {
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.solid > path {
+  stroke: var(--k);
+  transition:
+    fill var(--slow),
+    stroke var(--slow);
+}
+.solid > .top {
+  fill: var(--t);
+}
+.solid > .left,
+.solid > .side {
+  fill: var(--l);
+}
+.solid > .right {
+  fill: var(--r);
+}
+.drawing .line {
+  fill: none;
+  stroke: var(--m, var(--edge));
+}
+.drawing .line.teal {
+  stroke: var(--teal);
+  stroke-width: 1.8;
+}
+.drawing .line.violet {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.drawing .line.strong {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.drawing .line.fill {
+  fill: color-mix(in srgb, var(--m, var(--edge)) 24%, transparent);
+}
+.drawing .dashed {
+  stroke-dasharray: 4 4;
+}
+.drawing .accentFill {
+  fill: var(--accent);
+}
+.hatched {
+  fill: url(#hatch);
+  stroke: none;
+}
+.drawing .lid {
+  fill: color-mix(in srgb, var(--warn) 14%, var(--face));
+  stroke: var(--warn);
+}
+#hatch path {
+  stroke: var(--edge);
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+.guide path {
+  fill: none;
+  stroke: var(--guide);
+}
+.drawing .way {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.2;
+}
+.drawing .lead {
+  fill: none;
+  stroke: var(--accent);
+}
+.drawing .rail {
+  fill: none;
+  stroke-width: 3;
+  stroke: var(--line);
+}
+.server .led {
+  fill: var(--edge);
+}
+.flow .pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-dasharray: 8 14;
+  opacity: 0;
+}
+
+/* Selecionado: o objeto inteiro ganha a cor da marca. */
+.phone.on,
+.server.on .solid,
+.part.on > .solid {
+  --t: color-mix(in srgb, var(--accent) 22%, var(--face));
+  --l: color-mix(in srgb, var(--accent) 44%, var(--face));
+  --r: color-mix(in srgb, var(--accent) 62%, var(--face));
+  --k: var(--accent);
+  --m: var(--accent);
+}
+.server.on .led {
+  fill: var(--accent);
+}
+.part.on > .name {
+  fill: var(--accent);
+}
+.part .way,
+.part .lead {
+  stroke: var(--edge);
+}
+.part.on .way,
+.part.on .lead {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.part.on .rail.teal {
+  stroke: var(--teal);
+}
+.part.on .rail.violet {
+  stroke: var(--accent);
+}
+.parcel .sealed,
+.parcel.closed .letter {
+  opacity: 0;
+}
+.parcel.closed .sealed {
+  opacity: 1;
+}
+.parcel g {
+  transition: opacity var(--slow);
+}
+.parcel .hatched {
+  opacity: 0.6;
+}
+.keys .parcel .letter .solid {
+  --t: var(--greenTop);
+  --l: var(--green);
+  --r: var(--greenDeep);
+  --k: var(--greenDeep);
+}
+.keys.swapped .parcel .letter .solid {
+  --t: color-mix(in srgb, var(--warn) 40%, var(--face));
+  --l: var(--warn);
+  --r: var(--warn);
+  --k: var(--warn);
+  --m: var(--warn);
+}
+.notes text {
+  font-size: 15px;
+}
+
+/* Molduras */
+.plate {
+  min-width: 0;
+}
+.frame {
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  background: var(--surface);
+  padding: var(--s5);
+  overflow: hidden;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--s6) var(--s7);
+  align-items: center;
+}
+.split > * {
+  min-width: 0;
+}
+.modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5);
+}
+.modules.four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* A malha some antes de encostar no texto. */
+.module .drawing,
+.stage .transit {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 12%, #000 95%, transparent);
+}
+.module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.module h3 {
+  font-size: 21px;
+}
+.module p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.module .plate {
+  margin-top: auto;
+}
+.module details {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s1);
+  margin: 0;
+}
+.module details small {
+  display: block;
+}
+.module > button {
+  align-self: start;
+  margin-left: -14px;
+}
+.cut {
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%);
+}
+.cut::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 31px;
+  height: 31px;
+  background: linear-gradient(to top right, transparent 48%, var(--edge) 48% 51%, transparent 51%);
+  pointer-events: none;
+}
+.dots {
+  width: 25px;
+  height: 25px;
+  flex: none;
+}
+.dots circle {
+  fill: var(--line);
+  stroke: none;
+  transition: fill var(--quick);
+}
+.dots .lit {
+  fill: currentColor;
+}
+
+/* Placas de visibilidade */
+.sheet {
+  cursor: pointer;
+  transition: transform var(--slow) ease-out;
+}
+.sheet.above {
+  transform: translateY(-16px);
+}
+.sheet.open .solid {
+  --t: color-mix(in srgb, var(--warn) 24%, var(--face));
+  --l: color-mix(in srgb, var(--warn) 46%, var(--face));
+  --r: color-mix(in srgb, var(--warn) 60%, var(--face));
+  --k: var(--warn);
+}
+.sheet.part .solid {
+  --k: var(--warn);
+}
+.sheet.shut .solid > path {
+  stroke-dasharray: 3 4;
+}
+.sheet.on .solid > path {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+
+/* Torres e circuito */
+.towers .tower {
+  cursor: pointer;
+}
+.towers .dim > g {
+  opacity: 0.34;
+}
+.towers .solid > path {
+  stroke-width: 0.6;
+}
+.towers .name {
+  font-size: 19px;
+}
+.towers .note {
+  font-size: 16px;
+}
+.chip .name {
+  font-size: 21px;
+}
+.both .name,
+.both .note {
+  fill: var(--on);
+}
+
+/* Anatomia do envelope */
+.anatomy {
+  display: grid;
+  gap: var(--s4);
+}
+.strip {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 3px;
+  margin: -3px;
+}
+.strip button {
+  flex: 1 1 0;
+  min-width: 104px;
+  display: grid;
+  align-content: end;
+  text-align: left;
+  min-height: 84px;
+  padding: var(--s2) var(--s3);
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--edge);
+  font-size: 14px;
+  background: var(--surface);
+}
+.strip .violet {
+  border-top-color: var(--accent);
+}
+.strip .teal {
+  border-top-color: var(--teal);
+}
+.strip small {
+  font-variant-numeric: tabular-nums;
+}
+.strip [aria-selected="true"] {
+  background: var(--picked);
+  border-color: var(--accent);
+}
+.segment {
+  display: grid;
+  gap: var(--s2);
+}
+.segment h5 {
+  margin: 0;
+  font-size: 15px;
+}
+.hex {
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 13px;
+  max-height: 208px;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow.live .pulse {
+    animation: along 1.1s linear 3;
+  }
+  @keyframes along {
+    from {
+      stroke-dashoffset: 44;
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+}

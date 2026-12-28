@@ -30,6 +30,45 @@
         <circle cx="12" cy="9" r="3.5" />
         <path d="M5 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5" />
       </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <path d="M9 9h10v11H9zM15 9V4H5v11h4" />
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 8-8m-3 3 3 3" />
+      </symbol>
+      <symbol id="i-sent" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-arrived" viewBox="0 0 24 24">
+        <path d="m2 12.5 4.5 4.5L16 7.5M12 16l1 1 9-9.5" />
+      </symbol>
+      <symbol id="i-wait" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 7.5V12l3 2" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </symbol>
+      <symbol id="i-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-3v4h-4" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 11v5m0-8v.1" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M5 7h14M9 7V4h6v3m-8 0 1 13h8l1-13" />
+      </symbol>
+      <pattern
+        id="hatch"
+        width="7"
+        height="7"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(60)"
+      >
+        <path d="M0 0V7" />
+      </pattern>
     </svg>
     <a class="skip" href="#main">Ir para o conteúdo</a>
     <header>
@@ -83,71 +122,67 @@
             </figcaption>
           </figure>
         </div>
-        <div class="band">
-          <h2>Por que ele existe</h2>
-          <div class="prose">
+        <div class="feature">
+          <div class="featureHead wide">
+            <h2>Por que ele existe</h2>
             <p class="lead">
               Mensageiros costumam pedir um telefone e confiança em promessas difíceis de conferir.
-              O Entrelace estuda o quanto disso é mesmo necessário.
-            </p>
-            <p>
-              São três perguntas. Quanta identidade dá para dispensar? Quanto o servidor precisa
-              saber? Quanto custa proteger mensagens com um método clássico e um
-              <span class="keep">pós-quântico</span> ao mesmo tempo? Cada resposta vem com a
-              evidência que a sustenta e com o que ainda não foi demonstrado.
+              O Entrelace estuda o quanto disso é mesmo necessário, em três perguntas.
             </p>
           </div>
+          <div id="questions" class="modules"></div>
         </div>
-        <div class="band">
-          <h2>Como duas pessoas se encontram</h2>
-          <div class="prose">
-            <ol class="path">
-              <li>
-                <h3>Convite</h3>
-                <p>
-                  Uma pessoa cria um código de uso único e o entrega por um canal em que confia.
-                </p>
-              </li>
-              <li>
-                <h3>Pedido</h3>
-                <p>A outra usa o código. Ninguém troca mensagens antes do aceite.</p>
-              </li>
-              <li>
-                <h3>Conferência</h3>
-                <p>
-                  As duas comparam as impressões digitais das chaves, por voz ou pessoalmente. É
-                  assim que uma troca feita pelo servidor aparece.
-                </p>
-              </li>
-              <li>
-                <h3>Conversa</h3>
-                <p>O texto é cifrado no navegador de quem envia e aberto no de quem recebe.</p>
-              </li>
-            </ol>
-            <details>
-              <summary>Quais nomes eu uso?</summary>
-              <dl class="terms">
-                <div>
-                  <dt>Identificador de acesso</dt>
-                  <dd>Gerado no cadastro. Serve só para entrar e não aparece para os contatos.</dd>
-                </div>
-                <div>
-                  <dt>Pseudônimo</dt>
-                  <dd>
-                    É como os contatos veem você. Opcional, muda quando quiser e não prova quem você
-                    é.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Usuário</dt>
-                  <dd>
-                    Opcional e desativado por padrão. Permite que quem souber o nome exato peça uma
-                    conversa.
-                  </dd>
-                </div>
-              </dl>
-            </details>
+        <div class="feature">
+          <div class="featureHead">
+            <h2>Como duas pessoas se encontram</h2>
+            <p>
+              Não há busca aberta nem agenda. Uma conversa começa por um código entregue em mãos.
+            </p>
           </div>
+          <ol class="path" id="encounter">
+            <li>
+              <h3>Convite</h3>
+              <p>Uma pessoa cria um código de uso único e o entrega por um canal em que confia.</p>
+            </li>
+            <li>
+              <h3>Pedido</h3>
+              <p>A outra usa o código. Ninguém troca mensagens antes do aceite.</p>
+            </li>
+            <li>
+              <h3>Conferência</h3>
+              <p>
+                As duas comparam as impressões digitais das chaves, por voz ou pessoalmente. É assim
+                que uma troca feita pelo servidor aparece.
+              </p>
+            </li>
+            <li>
+              <h3>Conversa</h3>
+              <p>O texto é cifrado no navegador de quem envia e aberto no de quem recebe.</p>
+            </li>
+          </ol>
+          <details>
+            <summary>Quais nomes eu uso?</summary>
+            <dl class="terms">
+              <div>
+                <dt>Identificador de acesso</dt>
+                <dd>Gerado no cadastro. Serve só para entrar e não aparece para os contatos.</dd>
+              </div>
+              <div>
+                <dt>Pseudônimo</dt>
+                <dd>
+                  É como os contatos veem você. Opcional, muda quando quiser e não prova quem você
+                  é.
+                </dd>
+              </div>
+              <div>
+                <dt>Usuário</dt>
+                <dd>
+                  Opcional e desativado por padrão. Permite que quem souber o nome exato peça uma
+                  conversa.
+                </dd>
+              </div>
+            </dl>
+          </details>
         </div>
         <div class="feature" id="architecture">
           <div class="featureHead">
@@ -179,12 +214,7 @@
               chaves descartáveis. Nada sai desta página.
             </p>
           </div>
-          <div class="demo">
-            <ol class="stages" aria-label="Etapas"></ol>
-            <div class="ends"></div>
-            <div class="caption" aria-live="polite"></div>
-            <div class="row controls"></div>
-          </div>
+          <div class="demo"></div>
         </div>
         <div class="feature" id="views">
           <div class="featureHead">
@@ -194,71 +224,57 @@
               conversa está no que sobra para o servidor.
             </p>
           </div>
-          <div class="row viewControls">
-            <fieldset class="segmented" aria-label="Ponto de vista">
-              <button type="button" data-view="server" aria-pressed="true">Servidor</button
-              ><button type="button" data-view="device" aria-pressed="false">
-                Aparelho de quem conversa
-              </button>
-            </fieldset>
-            <label class="choice"
-              >Tipo de conversa<select id="viewProfile">
-                <option value="v1">Por conta, HPKE v1</option>
-                <option value="mls">Por conta, MLS experimental</option>
-                <option value="v3">Relação independente, v3</option>
-              </select></label
-            >
-          </div>
-          <dl class="sight" aria-live="polite"></dl>
-          <p class="aside">
-            Linhas baseadas no esquema do banco e no ensaio do operador. Um servidor malicioso pode
-            gravar o que este código não grava. Pseudônimo não é anonimato.
-          </p>
+          <div class="viewHost"></div>
         </div>
-        <div class="band">
-          <h2>O laboratório mede o que o mensageiro usa</h2>
-          <div class="prose">
+        <div class="feature">
+          <div class="featureHead">
+            <h2>O laboratório mede o que o mensageiro usa</h2>
             <p>
               O Crypto Lab roda no seu navegador, sem conta e com chaves descartáveis. Compara
               mecanismos, percorre protocolos passo a passo e exporta os dados brutos.
             </p>
-            <section class="tableFrame" aria-label="Medição de referência">
-              <table class="data">
-                <caption>
-                  Medido em Node 24.14.1 num Ryzen 7 5700G. Mediana de 100 amostras com mensagem de
-                  64 bytes.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Mecanismo</th>
-                    <th scope="col">Estabelecer contextos</th>
-                    <th scope="col">Encapsulamento</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">X25519</th>
-                    <td>1,484 ms</td>
-                    <td>32 B</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">ML-KEM-768</th>
-                    <td>1,984 ms</td>
-                    <td>1.088 B</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">X-Wing, os dois juntos</th>
-                    <td>6,097 ms</td>
-                    <td>1.120 B</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-            <div class="row">
-              <button type="button" data-page="lab" class="outline">Medir neste navegador</button
-              ><button type="button" data-page="lab" data-open="evidence" class="quiet">
-                Ver as evidências
-              </button>
+          </div>
+          <div class="split">
+            <div class="plate frame" id="homeTowers"></div>
+            <div class="prose">
+              <section class="tableFrame" aria-label="Medição de referência">
+                <table class="data">
+                  <caption>
+                    Medido em Node 24.14.1 num Ryzen 7 5700G. Mediana de 100 amostras com mensagem
+                    de 64 bytes.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mecanismo</th>
+                      <th scope="col">Estabelecer contextos</th>
+                      <th scope="col">Encapsulamento</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">X25519</th>
+                      <td>1,484 ms</td>
+                      <td>32 B</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ML-KEM-768</th>
+                      <td>1,984 ms</td>
+                      <td>1.088 B</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">X-Wing, os dois juntos</th>
+                      <td>6,097 ms</td>
+                      <td>1.120 B</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <div class="row">
+                <button type="button" data-page="lab" class="outline">Medir neste navegador</button
+                ><button type="button" data-page="lab" data-open="evidence" class="quiet">
+                  Ver as evidências
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -286,114 +302,119 @@
           ><span>Sem auditoria independente. Use apenas dados fictícios.</span>
         </footer>
       </section>
-      <section id="auth" class="narrow" hidden>
-        <div>
-          <h2 id="authTitle">Entrar</h2>
-          <p id="authLead"></p>
-        </div>
-        <form id="access" method="post">
-          <div class="field" id="recovery" hidden>
-            <label for="recoveryInput">Código de recuperação</label>
-            <input
-              id="recoveryInput"
-              type="password"
-              name="code"
-              autocomplete="off"
-              aria-describedby="recoveryHint"
-            ><small id="recoveryHint"
-              >Vale uma vez. Você receberá outro identificador e outro código.</small
-            >
+      <section id="auth" hidden>
+        <div class="narrow">
+          <div>
+            <h2 id="authTitle">Entrar</h2>
+            <p id="authLead"></p>
           </div>
-          <div class="field">
-            <label for="accessId">Identificador de acesso</label>
-            <input
-              id="accessId"
-              name="name"
-              autocomplete="username"
-              required
-              pattern="[a-z][a-z0-9_]{2,23}"
-              spellcheck="false"
-              autocapitalize="none"
-              maxlength="24"
-              aria-describedby="accessHint"
-            ><small id="accessHint"></small>
-          </div>
-          <div class="field">
-            <label for="accountPassword">Senha da conta</label>
-            <input
-              id="accountPassword"
-              type="password"
-              name="password"
-              required
-              minlength="12"
-              maxlength="128"
-              autocomplete="current-password"
-              aria-describedby="passwordHint"
-            ><small id="passwordHint">Mínimo de 12 caracteres.</small>
-          </div>
-          <div class="field">
-            <label for="vaultPhrase">Frase do cofre</label>
-            <input
-              id="vaultPhrase"
-              type="password"
-              name="phrase"
-              required
-              minlength="12"
-              maxlength="128"
-              autocomplete="off"
-              aria-describedby="phraseHint"
-            ><small id="phraseHint"
-              >Protege suas chaves e conversas neste navegador. Não é enviada ao servidor.</small
-            >
-          </div>
-          <details id="aliasField" hidden>
-            <summary>Adicionar pseudônimo</summary>
-            <div class="field">
-              <label for="aliasInput">Pseudônimo</label>
+          <form id="access" method="post">
+            <div class="field" id="recovery" hidden>
+              <label for="recoveryInput">Código de recuperação</label>
               <input
-                id="aliasInput"
-                name="alias"
-                maxlength="32"
+                id="recoveryInput"
+                type="password"
+                name="code"
                 autocomplete="off"
-                placeholder="Ex. Horizonte"
-                aria-describedby="aliasHint"
-              ><small id="aliasHint">Os contatos veem este nome. Pode ficar para depois.</small>
+                aria-describedby="recoveryHint"
+              ><small id="recoveryHint"
+                >Vale uma vez. Você receberá outro identificador e outro código.</small
+              >
             </div>
+            <div class="field">
+              <label for="accessId">Identificador de acesso</label>
+              <input
+                id="accessId"
+                name="name"
+                autocomplete="username"
+                required
+                pattern="[a-z][a-z0-9_]{2,23}"
+                spellcheck="false"
+                autocapitalize="none"
+                maxlength="24"
+                aria-describedby="accessHint"
+              ><small id="accessHint"></small>
+            </div>
+            <div class="field">
+              <label for="accountPassword">Senha da conta</label>
+              <input
+                id="accountPassword"
+                type="password"
+                name="password"
+                required
+                minlength="12"
+                maxlength="128"
+                autocomplete="current-password"
+                aria-describedby="passwordHint"
+              ><small id="passwordHint">Mínimo de 12 caracteres.</small>
+            </div>
+            <div class="field">
+              <label for="vaultPhrase">Frase do cofre</label>
+              <input
+                id="vaultPhrase"
+                type="password"
+                name="phrase"
+                required
+                minlength="12"
+                maxlength="128"
+                autocomplete="off"
+                aria-describedby="phraseHint"
+              ><small id="phraseHint"
+                >Protege suas chaves e conversas neste navegador. Não é enviada ao servidor.</small
+              >
+            </div>
+            <details id="aliasField" hidden>
+              <summary>Adicionar pseudônimo</summary>
+              <div class="field">
+                <label for="aliasInput">Pseudônimo</label>
+                <input
+                  id="aliasInput"
+                  name="alias"
+                  maxlength="32"
+                  autocomplete="off"
+                  placeholder="Ex. Horizonte"
+                  aria-describedby="aliasHint"
+                ><small id="aliasHint">Os contatos veem este nome. Pode ficar para depois.</small>
+              </div>
+            </details>
+            <button type="submit" class="primary" id="submit">Entrar</button>
+          </form>
+          <details id="credentials">
+            <summary>O que acontece se eu perder algo?</summary>
+            <dl>
+              <dt>Senha</dt>
+              <dd>O código de recuperação cria outra, com novas chaves.</dd>
+              <dt>Frase do cofre</dt>
+              <dd>
+                O histórico e as chaves deste navegador ficam ilegíveis. Ninguém pode restaurá-los.
+              </dd>
+              <dt>Senha e código</dt>
+              <dd>A conta se torna irrecuperável.</dd>
+            </dl>
           </details>
-          <button type="submit" class="primary" id="submit">Entrar</button>
-        </form>
-        <details id="credentials">
-          <summary>O que acontece se eu perder algo?</summary>
-          <dl>
-            <dt>Senha</dt>
-            <dd>O código de recuperação cria outra, com novas chaves.</dd>
-            <dt>Frase do cofre</dt>
-            <dd>
-              O histórico e as chaves deste navegador ficam ilegíveis. Ninguém pode restaurá-los.
-            </dd>
-            <dt>Senha e código</dt>
-            <dd>A conta se torna irrecuperável.</dd>
-          </dl>
-        </details>
-        <div class="row alternatives">
-          <button type="button" id="switch" class="quiet"></button
-          ><button type="button" id="reset" class="quiet">Recuperar conta</button>
+          <div class="row alternatives">
+            <button type="button" id="switch" class="quiet"></button
+            ><button type="button" id="reset" class="quiet">Recuperar conta</button>
+          </div>
         </div>
+        <div id="accessArt" class="plate frame"></div>
       </section>
       <section id="backup" class="narrow" hidden>
         <div>
           <h2>Guarde antes de continuar</h2>
           <p>Estes dois códigos aparecem só agora. Salve-os fora deste navegador.</p>
         </div>
-        <div class="secret">
-          <h3>Identificador de acesso</h3>
-          <code id="accessCode"></code>
-          <button type="button" class="quiet" data-copy="accessCode">Copiar identificador</button>
-        </div>
-        <div class="secret">
-          <h3>Código de recuperação</h3>
-          <code id="backupCode"></code>
-          <button type="button" class="quiet" data-copy="backupCode">Copiar código</button>
+        <div class="ticket">
+          <div class="secret">
+            <h3>Identificador de acesso</h3>
+            <code id="accessCode"></code>
+            <button type="button" class="quiet" data-copy="accessCode">Copiar identificador</button>
+          </div>
+          <div class="secret">
+            <h3>Código de recuperação</h3>
+            <code id="backupCode"></code>
+            <button type="button" class="quiet" data-copy="backupCode">Copiar código</button>
+          </div>
         </div>
         <ul class="notes">
           <li>Quem tiver os dois pode substituir seu dispositivo e trocar sua senha.</li>
@@ -439,7 +460,8 @@
               O texto só circula depois que as duas pessoas aceitam. Se for a primeira vez, crie um
               convite e envie o código para alguém.
             </p>
-            <form id="search" method="post">
+            <form id="search" class="entry" method="post">
+              <span data-glyph="link"></span>
               <div class="field">
                 <label for="peerInput">Tenho um convite ou usuário</label>
                 <div class="join">
@@ -456,8 +478,11 @@
                 </div>
               </div>
             </form>
-            <details id="invitations">
-              <summary>Convidar para uma conversa</summary>
+            <details id="invitations" class="entry">
+              <summary>
+                <span data-glyph="invite"></span
+                ><span>Convidar para uma conversa<small>Ligada à sua conta</small></span>
+              </summary>
               <p>
                 Ligado à sua conta. O código vale 24 horas e um uso, e criar outro invalida o
                 anterior. O servidor sabe quem conversa com quem.
@@ -471,8 +496,11 @@
                 ><button type="button" id="copyInvite" class="quiet">Copiar código</button>
               </div>
             </details>
-            <details id="independent">
-              <summary>Relação independente</summary>
+            <details id="independent" class="entry">
+              <summary>
+                <span data-glyph="concepts"></span
+                ><span>Relação independente<small>Sem vínculo registrado no servidor</small></span>
+              </summary>
               <p>
                 Chaves, endereço e pseudônimo só para uma pessoa. O servidor não registra o vínculo.
                 As chaves ficam apenas neste cofre, então faça uma cópia em Minha conta.
@@ -580,10 +608,23 @@
         </div>
         <div class="account">
           <nav class="rail" aria-label="Seções da conta">
-            <a href="#setProfile">Perfil</a><a href="#setIdentity">Identidade e acesso</a
-            ><a href="#setSecurity">Segurança</a><a href="#setPrivacy">Privacidade</a
-            ><a href="#setLook">Aparência</a><a href="#setRecovery">Recuperação</a
-            ><a href="#setAbout">Sobre</a><a href="#setRisk">Remoção</a>
+            <a href="#setProfile"
+              ><svg aria-hidden="true"><use href="#i-person" /></svg>Perfil</a
+            ><a href="#setIdentity"
+              ><svg aria-hidden="true"><use href="#i-key" /></svg>Identidade e acesso</a
+            ><a href="#setSecurity"
+              ><svg aria-hidden="true"><use href="#i-lock" /></svg>Segurança</a
+            ><a href="#setPrivacy"
+              ><svg aria-hidden="true"><use href="#i-eye" /></svg>Privacidade</a
+            ><a href="#setLook"
+              ><svg aria-hidden="true"><use href="#i-theme" /></svg>Aparência</a
+            ><a href="#setRecovery"
+              ><svg aria-hidden="true"><use href="#i-again" /></svg>Recuperação</a
+            ><a href="#setAbout"
+              ><svg aria-hidden="true"><use href="#i-info" /></svg>Sobre</a
+            ><a href="#setRisk"
+              ><svg aria-hidden="true"><use href="#i-trash" /></svg>Remoção</a
+            >
           </nav>
           <div>
             <div class="group" id="setProfile">
@@ -618,7 +659,7 @@
                     mudar ou remover, o nome anterior fica reservado para sempre.</small
                   >
                 </div>
-                <label class="check"
+                <label class="check switch"
                   ><input id="discover" name="discover" type="checkbox"><span
                     >Permitir solicitações pelo usuário exato</span
                   ></label
@@ -718,7 +759,7 @@
                 são seus contatos. As relações independentes não aparecem nele como suas.
               </p>
               <div class="stack">
-                <label class="check"
+                <label class="check switch"
                   ><input type="checkbox" id="history" aria-describedby="historyHint"><span
                     >Salvar histórico neste navegador</span
                   ></label
@@ -735,10 +776,14 @@
             </div>
             <div class="group" id="setLook">
               <h3>Aparência</h3>
-              <fieldset class="segmented" id="themes" aria-label="Tema">
-                <button type="button" data-theme="system">Do sistema</button
-                ><button type="button" data-theme="light">Claro</button
-                ><button type="button" data-theme="dark">Escuro</button>
+              <fieldset id="themes" aria-label="Tema">
+                <button type="button" data-theme="system">
+                  <i aria-hidden="true"></i>Do sistema
+                </button><button type="button" data-theme="light">
+                  <i aria-hidden="true"></i>Claro
+                </button><button type="button" data-theme="dark">
+                  <i aria-hidden="true"></i>Escuro
+                </button>
               </fieldset>
             </div>
             <div class="group" id="setRecovery">
@@ -845,22 +890,39 @@
           </div>
           <button type="button" data-page="docs" class="quiet">Como medimos</button>
         </div>
-        <fieldset id="modes" aria-label="Ambientes do laboratório">
-          <button type="button" data-mode="bench" aria-pressed="true">Medições</button>
-          <button type="button" data-mode="concepts">Conceitos</button>
-          <button type="button" data-mode="explore">Protocolos</button>
-          <button type="button" data-mode="simulate">Simulador</button>
-          <button type="button" data-mode="evidence">Evidências</button>
-          <button type="button" data-mode="archive">Histórico</button>
-        </fieldset>
-        <p id="progress" role="status"></p>
+        <div id="modes" role="tablist" aria-label="Ambientes do laboratório">
+          <button type="button" data-mode="bench" data-glyph="bench"><span>Medições</span></button>
+          <button type="button" data-mode="concepts" data-glyph="concepts">
+            <span>Conceitos</span>
+          </button>
+          <button type="button" data-mode="explore" data-glyph="explore">
+            <span>Protocolos</span>
+          </button>
+          <button type="button" data-mode="simulate" data-glyph="simulate">
+            <span>Simulador</span>
+          </button>
+          <button type="button" data-mode="evidence" data-glyph="evidence">
+            <span>Evidências</span>
+          </button>
+          <button type="button" data-mode="archive" data-glyph="archive">
+            <span>Histórico</span>
+          </button>
+        </div>
+        <div class="running">
+          <p id="progress" role="status"></p>
+          <progress id="done" aria-label="Andamento do experimento" hidden></progress>
+        </div>
         <div id="bench" class="benchGrid">
           <form id="params">
             <h3>Parâmetros</h3>
             <label
               >Experimento<select id="study">
-                <option value="kem">Primitivas e HPKE</option>
-                <option value="sessions">Conversas e MLS</option>
+                <option value="kem" data-note="Tempo e bytes de cada mecanismo isolado">
+                  Primitivas e HPKE
+                </option>
+                <option value="sessions" data-note="Troca completa entre duas pessoas">
+                  Conversas e MLS
+                </option>
               </select></label
             >
             <label id="lengthField" hidden
@@ -1015,10 +1077,12 @@
               <label class="choice">Operação<select id="metric"></select></label>
               <h4>Tempo por operação, em milissegundos</h4>
               <div id="bars" class="plot"></div>
+              <p id="reading" class="readout" aria-live="polite"></p>
               <p class="legend">
                 <span><i class="mark box"></i>metade central das amostras</span
                 ><span><i class="mark dot"></i>mediana</span
-                ><span><i class="mark tail"></i>95 % ficam abaixo</span>
+                ><span><i class="mark tail"></i>95 % ficam abaixo</span
+                ><span><i class="mark speck"></i>cada amostra</span>
               </p>
               <div id="statistics"></div>
               <small
@@ -1066,49 +1130,53 @@
               X-Wing combina um método clássico e um pós-quântico para estabelecer uma chave. A
               escolha abaixo muda só a explicação. O mensageiro usa sempre a combinação.
             </p>
-            <fieldset class="segmented" aria-label="Parte do X-Wing">
-              <button type="button" data-part="classic">X25519</button
-              ><button type="button" data-part="both">X-Wing</button
-              ><button type="button" data-part="quantum">ML-KEM-768</button>
-            </fieldset>
-            <div class="hybridArt"></div>
-            <div class="hybridText" aria-live="polite"></div>
-            <section class="tableFrame" aria-label="Três tarefas separadas">
-              <table class="data words">
-                <caption>
-                  Três tarefas separadas. Ser híbrido em uma não torna as outras híbridas.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Tarefa</th>
-                    <th scope="col">HPKE v1</th>
-                    <th scope="col">MLS 0xf00d</th>
-                    <th scope="col">Relação v3</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Estabelecer o segredo</th>
-                    <td>X-Wing, híbrido</td>
-                    <td>X-Wing, híbrido</td>
-                    <td>X-Wing, híbrido</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Cifrar e autenticar o texto</th>
-                    <td>AES-256-GCM</td>
-                    <td>AES-256-GCM</td>
-                    <td>AES-256-GCM</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Assinar</th>
-                    <td>Ed25519, só clássica</td>
-                    <td>Ed25519, só clássica</td>
-                    <td>Ed25519 e ML-DSA-65</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
+            <div class="body"></div>
           </div>
+          <div class="concept" id="tasks">
+            <h3>Quatro tarefas que não se confundem</h3>
+            <p>Ser híbrido em uma delas não torna as outras híbridas. Selecione cada bloco.</p>
+            <div class="body"></div>
+          </div>
+          <div class="concept" id="properties">
+            <h3>O que cada propriedade significa</h3>
+            <p>Nenhuma delas vale para todos os perfis, e todas têm um limite.</p>
+            <div class="body modules four"></div>
+          </div>
+        </div>
+        <div id="explore" hidden>
+          <p class="kind" data-kind="simulated">Execução real com participantes simulados</p>
+          <h3>Do texto ao envelope</h3>
+          <p>
+            Escolha um percurso. A biblioteca criptográfica do mensageiro executa a operação e o
+            diagrama mostra cada etapa. Ana e Bia são fictícias e nada sai desta página.
+          </p>
+          <fieldset id="paths" aria-label="Percursos">
+            <button type="button" id="trace" aria-pressed="false">
+              Gerar envelope v1<small>Um contexto novo por mensagem</small>
+            </button><button type="button" id="sessionTrace" aria-pressed="false">
+              Percorrer sessão MLS<small>Chaves que avançam por épocas</small>
+            </button><button type="button" id="relationTrace" aria-pressed="false">
+              Selar na relação v3<small>Camadas até uma caixa sem conta</small>
+            </button><button type="button" id="recordTrace" aria-pressed="false">
+              Percorrer registro<small>Árvore que denuncia divergências</small>
+            </button>
+          </fieldset>
+          <div id="route" hidden>
+            <h4 id="journey">Envelope</h4>
+            <div class="plate frame" id="routeArt"></div>
+            <fieldset class="steps" id="steps" aria-label="Etapas do percurso"></fieldset>
+            <div id="detail" aria-live="polite"></div>
+            <div id="anatomy"></div>
+          </div>
+        </div>
+        <div id="simulate" hidden>
+          <p class="kind" data-kind="simulated">Execução real com falhas simuladas</p>
+          <h3>O que acontece quando algo é alterado?</h3>
+          <p>Três cenários para explorar e três ensaios que executam o código do mensageiro.</p>
+          <nav class="index" aria-label="Simulações">
+            <a href="#evolution">Cópia do aparelho</a><a href="#compare">Troca de chave</a
+            ><a href="#visibility">Visibilidade</a><a href="#trials">Ensaios locais</a>
+          </nav>
           <div class="concept" id="evolution">
             <h3>Se alguém copiar o estado do aparelho</h3>
             <p>
@@ -1116,30 +1184,7 @@
               guarda todo o tráfego. Depois da sexta, pode haver uma renovação. Quais mensagens a
               cópia abre?
             </p>
-            <div class="row viewControls">
-              <label class="choice"
-                >Perfil<select id="evoProfile">
-                  <option value="mls">MLS 0xf00d</option>
-                  <option value="v3">Relação v3</option>
-                  <option value="v1">HPKE v1</option>
-                </select></label
-              >
-              <label class="choice"
-                >Quem renova<select id="evoRenew">
-                  <option value="exposed">Bia, a parte copiada</option>
-                  <option value="other">Ana, a outra parte</option>
-                  <option value="none">Ninguém</option>
-                </select></label
-              >
-              <label class="choice"
-                >Quem copiou<select id="evoAttacker">
-                  <option value="passive">Só escuta</option>
-                  <option value="active">Também interfere</option>
-                </select></label
-              >
-            </div>
-            <ol class="timeline"></ol>
-            <div class="evoText" aria-live="polite"></div>
+            <div class="body"></div>
             <p>
               O histórico já aberto no cofre é outra história. Quem abre o cofre lê o que está
               guardado nele, em qualquer perfil.
@@ -1151,14 +1196,7 @@
               O servidor entrega as chaves públicas. Se ele trocar uma delas, a conversa funciona
               igual e a troca só aparece quando as pessoas comparam os códigos por outro canal.
             </p>
-            <div class="row">
-              <button type="button" class="outline" id="compareHonest">
-                Entregar a chave certa
-              </button><button type="button" class="outline" id="compareSwap">
-                Trocar a chave de Bia
-              </button>
-            </div>
-            <div class="prints" aria-live="polite" hidden></div>
+            <div class="body"></div>
             <p>
               O registro de identidades ajuda a notar versões diferentes. Hoje, porém, registro,
               monitor e referências rodam sob a mesma pessoa. Se o banco e a referência voltarem
@@ -1166,50 +1204,63 @@
               existem.
             </p>
           </div>
-        </div>
-        <div id="explore" hidden>
-          <p class="kind" data-kind="simulated">Execução real com participantes simulados</p>
-          <h3>Do texto ao envelope</h3>
-          <p>
-            Escolha um percurso. A biblioteca criptográfica do mensageiro executa a operação e o
-            diagrama mostra cada etapa. Ana e Bia são fictícias e nada sai desta página.
-          </p>
-          <div class="row">
-            <button type="button" id="trace" class="outline">Gerar envelope v1</button
-            ><button type="button" class="outline" id="sessionTrace">Percorrer sessão MLS</button
-            ><button type="button" id="recordTrace" class="outline">Percorrer registro</button>
+          <div class="concept" id="visibility">
+            <h3>O que cada lado enxerga</h3>
+            <p>
+              A lista separa o que o servidor vê enquanto a pessoa está conectada do que fica
+              gravado no banco. Selecione uma linha ou uma placa.
+            </p>
+            <div class="viewHost"></div>
           </div>
-          <div id="route" hidden>
-            <span>Ana</span>
-            <div><strong id="journey">Envelope</strong></div>
-            <span>Bia</span>
-          </div>
-          <div class="steps" id="steps"></div>
-          <div id="detail" aria-live="polite"></div>
-        </div>
-        <div id="simulate" hidden>
-          <p class="kind" data-kind="simulated">Execução real com falhas simuladas</p>
-          <h3>O que acontece quando algo é alterado?</h3>
-          <p>
-            Cada ensaio começa por um controle que precisa funcionar. Depois muda o conteúdo, a
-            identidade ou o registro e confere se a mudança é recusada.
-          </p>
-          <div class="trial">
-            <h4>Envelope HPKE</h4>
-            <button type="button" id="simulateRun" class="outline">Testar controles locais</button>
-            <div id="outcomes" aria-live="polite"></div>
-          </div>
-          <div class="trial">
-            <h4>Visões divergentes do registro</h4>
-            <button id="recordCheck" type="button" class="outline">Comparar checkpoints</button>
-            <div id="recordOutcome" aria-live="polite"></div>
-          </div>
-          <div class="trial">
-            <h4>Estado da sessão MLS</h4>
-            <button type="button" class="outline" id="sessionCheck">
-              Verificar repetição e renovação
-            </button>
-            <div id="sessionChecks" aria-live="polite"></div>
+          <div class="concept" id="trials">
+            <h3>Ensaios locais</h3>
+            <p>
+              Cada ensaio começa por um controle que precisa funcionar. Depois muda o conteúdo, a
+              identidade ou o registro e confere se a mudança é recusada.
+            </p>
+            <div class="trial">
+              <h4>Envelope HPKE</h4>
+              <dl class="facts">
+                <dt>Objetivo</dt>
+                <dd>Recusar alteração, identidade trocada e entrega repetida</dd>
+                <dt>Entradas</dt>
+                <dd>Duas identidades e um texto, todos descartáveis</dd>
+                <dt>Limite</dt>
+                <dd>Não simula a obtenção de chaves privadas</dd>
+              </dl>
+              <button type="button" id="simulateRun" class="outline">
+                Testar controles locais
+              </button>
+              <div id="outcomes" aria-live="polite"></div>
+            </div>
+            <div class="trial">
+              <h4>Visões divergentes do registro</h4>
+              <dl class="facts">
+                <dt>Objetivo</dt>
+                <dd>Notar quando o servidor mostra históricos diferentes</dd>
+                <dt>Entradas</dt>
+                <dd>Dois registros sintéticos com a mesma origem</dd>
+                <dt>Limite</dt>
+                <dd>As testemunhas são simuladas na mesma página</dd>
+              </dl>
+              <button id="recordCheck" type="button" class="outline">Comparar checkpoints</button>
+              <div id="recordOutcome" aria-live="polite"></div>
+            </div>
+            <div class="trial">
+              <h4>Estado da sessão MLS</h4>
+              <dl class="facts">
+                <dt>Objetivo</dt>
+                <dd>Recusar repetição e trocar os segredos com um Commit</dd>
+                <dt>Entradas</dt>
+                <dd>Uma sessão sintética, com entregas fora de ordem</dd>
+                <dt>Limite</dt>
+                <dd>Não demonstra apagamento físico nem recuperação</dd>
+              </dl>
+              <button type="button" class="outline" id="sessionCheck">
+                Verificar repetição e renovação
+              </button>
+              <div id="sessionChecks" aria-live="polite"></div>
+            </div>
           </div>
           <details>
             <summary>Continuidade no mensageiro</summary>
@@ -1254,68 +1305,17 @@
             </div>
           </dl>
           <h3>Propriedades por perfil</h3>
-          <section class="tableFrame" aria-label="Propriedades por perfil">
-            <table class="data words">
-              <thead>
-                <tr>
-                  <th scope="col">Propriedade</th>
-                  <th scope="col">HPKE v1</th>
-                  <th scope="col">MLS 0xf00d</th>
-                  <th scope="col">Relação v3</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Só o destinatário abre</th>
-                  <td>Testado</td>
-                  <td>Testado</td>
-                  <td>Testado e modelo formal</td>
-                </tr>
-                <tr>
-                  <th scope="row">Origem autenticada</th>
-                  <td>Testado e modelo formal</td>
-                  <td>Testado</td>
-                  <td>Testado e modelo formal</td>
-                </tr>
-                <tr>
-                  <th scope="row">Origem resiste à exposição de um dos esquemas de assinatura</th>
-                  <td>Não</td>
-                  <td>Não</td>
-                  <td>Modelo formal</td>
-                </tr>
-                <tr>
-                  <th scope="row">Mensagem lida não reabre com o estado posterior</th>
-                  <td>Não</td>
-                  <td>Testado</td>
-                  <td>Não, até renovar</td>
-                </tr>
-                <tr>
-                  <th scope="row">Cópia roubada perde acesso quando a parte exposta renova</th>
-                  <td>Não</td>
-                  <td>Testado, atacante passivo</td>
-                  <td>Testado e modelo formal, atacante passivo</td>
-                </tr>
-                <tr>
-                  <th scope="row">Segunda implementação</th>
-                  <td>Vetor X-Wing e abertura entre bibliotecas</td>
-                  <td>Só no controle 0x0001</td>
-                  <td>Java, nos dois sentidos</td>
-                </tr>
-                <tr>
-                  <th scope="row">Repetição recusada</th>
-                  <td>Testado</td>
-                  <td>Testado</td>
-                  <td>Testado</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
+          <p>
+            Os degraus dizem que tipo de evidência existe, não o quanto algo é seguro. Abra uma
+            linha para ver hipótese, procedimento, controle, limite e fonte.
+          </p>
+          <div id="propertyList"></div>
           <h3>Modelo formal da relação v3</h3>
           <p>
             Seis cenários em ProVerif 2.05. As linhas marcadas como controle precisam falhar, porque
             um modelo que aprova tudo não prova nada.
           </p>
-          <section class="tableFrame" aria-label="Resultados do ProVerif">
+          <section class="tableFrame" id="formal" aria-label="Resultados do ProVerif">
             <table class="data words">
               <thead>
                 <tr>
@@ -1325,44 +1325,7 @@
                   <th scope="col">Origem</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Base</th>
-                  <td>Provado</td>
-                  <td>Provado</td>
-                  <td>Provada</td>
-                </tr>
-                <tr>
-                  <th scope="row">Chaves Ed25519 expostas</th>
-                  <td>Provado</td>
-                  <td>Provado</td>
-                  <td>Provada</td>
-                </tr>
-                <tr>
-                  <th scope="row">Chaves ML-DSA-65 expostas</th>
-                  <td>Provado</td>
-                  <td>Provado</td>
-                  <td>Provada</td>
-                </tr>
-                <tr>
-                  <th scope="row">As duas expostas, controle</th>
-                  <td>Provado</td>
-                  <td>Sem prova</td>
-                  <td>Falha em um sentido, sem prova no outro</td>
-                </tr>
-                <tr>
-                  <th scope="row">Chaves de abertura expostas depois, controle</th>
-                  <td>Falha em um sentido, sem prova no outro</td>
-                  <td>Provado</td>
-                  <td>Provada</td>
-                </tr>
-                <tr>
-                  <th scope="row">Quem convida não compara impressões</th>
-                  <td>Falha em um sentido</td>
-                  <td>Provado</td>
-                  <td>Falha em um sentido</td>
-                </tr>
-              </tbody>
+              <tbody></tbody>
             </table>
           </section>
           <div class="columns">
@@ -1396,80 +1359,160 @@
             As conversas incluem estabelecimento e uma renovação MLS. Os registros HPKE medem
             operações isoladas e criação dos contextos. Compare apenas métodos equivalentes.
           </p>
-          <div id="recordHistory"></div>
-          <div id="sessionRuns"></div>
-          <div id="runs"></div>
+          <div class="era">
+            <h4>Primitivas e HPKE</h4>
+            <div id="runs"></div>
+          </div>
+          <div class="era">
+            <h4>Conversas e MLS</h4>
+            <div id="sessionRuns"></div>
+          </div>
+          <div class="era">
+            <h4>Provas do registro</h4>
+            <div id="recordHistory"></div>
+          </div>
         </div>
       </section>
-      <section id="docs" class="reading" hidden>
-        <h2>Metodologia</h2>
+      <section id="docs" hidden>
+        <div class="docsHead">
+          <h2>Metodologia</h2>
+          <p class="lead">
+            Da pergunta ao número e do número ao que ele não prova. Cada etapa diz o que foi feito e
+            como repetir.
+          </p>
+        </div>
         <nav class="index" aria-label="Nesta página">
-          <a href="#question">Pergunta</a><a href="#method">Medição</a
-          ><a href="#findings">Resultados</a><a href="#limits">Limites</a>
+          <a href="#question">Hipótese</a><a href="#setup">Configuração</a
+          ><a href="#method">Execução</a><a href="#measure">Medição</a
+          ><a href="#findings">Análise</a><a href="#repeat">Reprodução</a
+          ><a href="#limits">Limites</a>
         </nav>
-        <h3 id="question">O que estamos medindo?</h3>
-        <p>
-          Quanto tempo e quantos bytes custa combinar X25519 com ML-KEM-768? Fixamos HKDF-SHA-256 e
-          AES-256-GCM. Variamos apenas o mecanismo de encapsulamento.
-        </p>
-        <h3 id="method">Uma rodada no navegador</h3>
-        <p>
-          Por padrão, um worker executa cinco aquecimentos e trinta amostras por configuração em
-          ordem rotativa. O tempo de estabelecimento soma a criação dos contextos de envio e
-          recepção, incluindo derivação. Geração do par, cifra e abertura são medidas à parte.
-        </p>
-        <p>
-          O gráfico usa a mediana por posto. O JSON inclui quartis, percentil 95 e ambiente. O CSV
-          traz as amostras. Os bytes exibidos somam encapsulamento e carga cifrada, sem JSON,
-          assinatura ou transporte. Temporizadores do navegador podem arredondar intervalos curtos
-          para zero.
-        </p>
-        <p>
-          O KEM avulso é medido à parte. Os lotes cronometrados usam oito operações sequenciais no
-          mesmo contexto por amostra. Os valores iguais a zero entram nas estatísticas. Não isolamos
-          a derivação interna do HPKE.
-        </p>
-        <h3 id="findings">Resultados de referência</h3>
-        <p>
-          No Ryzen 7 5700G, Node 24.14.1, 100 amostras de 64 bytes após 15 aquecimentos, as medianas
-          de criação dos contextos foram de 1,484 ms para X25519, 1,984 ms para ML-KEM-768 e 6,097
-          ms para X-Wing. São medidas locais, sem rede. Execute npm run bench na raiz para repetir.
-        </p>
-        <h3>Conversas e épocas</h3>
-        <p>
-          O laboratório usa MLS 1.0 em memória com duas credenciais sintéticas conferidas
-          localmente. X-Wing e AES-256-GCM são comuns aos dois perfis. Também variam a função de
-          derivação e a assinatura. A soma de bytes não inclui HTTP ou distribuição das identidades.
-          O mensageiro oferece HPKE legado e MLS 0xf00d experimental com cofre e transporte JSON.
-        </p>
-        <p>
-          <a href="https://www.rfc-editor.org/rfc/rfc9420">RFC 9420</a> ·
-          <a href="https://github.com/LukaJCB/ts-mls">ts-mls</a> ·
-          <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>
-        </p>
-        <h3 id="limits">Limites de confiança</h3>
-        <p>
-          No HPKE legado, um novo contexto por envio muda a chave de mensagem. A chave receptora é
-          estática. O comprometimento posterior dela pode expor mensagens gravadas. Não há ratchet
-          no perfil legado.
-        </p>
-        <p>
-          Confira as duas impressões digitais por voz ou pessoalmente. O servidor conhece os pares e
-          horários das conversas por conta e pode entregar o aplicativo. Código modificado,
-          extensões maliciosas ou um navegador comprometido podem ler mensagens. As assinaturas
-          dessas conversas são clássicas. X-Wing é experimental.
-        </p>
-        <p>
-          Relações independentes usam chaves próprias por contato e assinatura dupla, Ed25519 com
-          ML-DSA-65. A chave exposta de uma relação abre o que foi selado para ela até a renovação.
-        </p>
-        <p>
-          <a href="https://www.rfc-editor.org/rfc/rfc9180">RFC 9180</a> ·
-          <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> ·
-          <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/">X-Wing</a> ·
-          <a href="/licenses.txt">Licenças</a> · <a href="/font-license.txt">Manrope</a>
-        </p>
-        <button type="button" class="primary" data-page="lab">Abrir Crypto Lab</button>
+        <div class="chapters">
+          <section class="chapter" id="question">
+            <div>
+              <h3><small>Hipótese</small>O que estamos medindo?</h3>
+              <p>
+                Quanto tempo e quantos bytes custa combinar X25519 com ML-KEM-768, em vez de usar só
+                um deles? Partimos de uma expectativa simples: a proteção em dobro cobra nos dois
+                eixos. A medição serve para dizer quanto.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="setup">
+            <div>
+              <h3><small>Configuração</small>Uma coisa varia, o resto fica fixo</h3>
+              <p>
+                Variamos apenas o mecanismo de encapsulamento. HKDF-SHA-256 e AES-256-GCM são os
+                mesmos nos três casos, assim como o tamanho da mensagem.
+              </p>
+              <p>
+                Nas conversas, X-Wing e AES-256-GCM são comuns aos dois perfis MLS 1.0. Também
+                variam a função de derivação e a assinatura. As duas credenciais são sintéticas e
+                conferidas localmente.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="method">
+            <div>
+              <h3><small>Execução</small>Uma rodada no navegador</h3>
+              <p>
+                Por padrão, um worker executa cinco aquecimentos e trinta amostras por configuração.
+                A ordem é rotativa, para que nenhum mecanismo fique sempre com o processador mais
+                frio ou mais quente.
+              </p>
+              <p>
+                Os aquecimentos são descartados. Os lotes cronometrados usam oito operações
+                sequenciais no mesmo contexto por amostra.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="measure">
+            <div>
+              <h3><small>Medição</small>O que entra no cronômetro</h3>
+              <p>
+                O tempo de estabelecimento soma a criação dos contextos de envio e recepção,
+                incluindo derivação. Geração do par, cifra, abertura e KEM avulso são medidos à
+                parte. Não isolamos a derivação interna do HPKE.
+              </p>
+              <p>
+                Os bytes somam encapsulamento e carga cifrada, sem JSON, assinatura, HTTP ou
+                distribuição das identidades. Temporizadores do navegador podem arredondar
+                intervalos curtos para zero, e esses zeros entram nas estatísticas.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="findings">
+            <div>
+              <h3><small>Análise</small>Resultados de referência</h3>
+              <p>
+                No Ryzen 7 5700G, Node 24.14.1, 100 amostras de 64 bytes após 15 aquecimentos, as
+                medianas de criação dos contextos foram de 1,484 ms para X25519, 1,984 ms para
+                ML-KEM-768 e 6,097 ms para X-Wing. São medidas locais, sem rede.
+              </p>
+              <p>
+                O gráfico usa a mediana por posto. O JSON inclui quartis, percentil 95 e ambiente. O
+                CSV traz as amostras.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="repeat">
+            <div>
+              <h3><small>Reprodução</small>Repita na sua máquina</h3>
+              <p>
+                O laboratório mede neste navegador. No terminal, a partir da raiz do projeto, os
+                comandos abaixo refazem as séries em Node. Os tempos vão mudar. Os tamanhos não.
+              </p>
+              <div class="commands">
+                <code>npm ci --ignore-scripts</code><code>npm run lab:install</code
+                ><code>npm run bench</code><code>npm run sessions</code>
+              </div>
+              <div class="row">
+                <button type="button" class="primary" data-page="lab">Abrir Crypto Lab</button>
+              </div>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+          <section class="chapter" id="limits">
+            <div>
+              <h3><small>Limites</small>Limites de confiança</h3>
+              <p>
+                No HPKE legado, um novo contexto por envio muda a chave de mensagem. A chave
+                receptora é estática. O comprometimento posterior dela pode expor mensagens
+                gravadas. Não há ratchet no perfil legado.
+              </p>
+              <p>
+                Confira as duas impressões digitais por voz ou pessoalmente. O servidor conhece os
+                pares e horários das conversas por conta e pode entregar o aplicativo. Código
+                modificado, extensões maliciosas ou um navegador comprometido podem ler mensagens.
+                As assinaturas dessas conversas são clássicas. X-Wing é experimental.
+              </p>
+              <p>
+                O mensageiro oferece HPKE legado e MLS 0xf00d experimental com cofre e transporte
+                JSON. Relações independentes usam chaves próprias por contato e assinatura dupla,
+                Ed25519 com ML-DSA-65. A chave exposta de uma relação abre o que foi selado para ela
+                até a renovação.
+              </p>
+            </div>
+            <div class="plate frame"></div>
+          </section>
+        </div>
+        <div class="sources">
+          <h3>Fontes</h3>
+          <p>
+            <a href="https://www.rfc-editor.org/rfc/rfc9180">RFC 9180</a> ·
+            <a href="https://www.rfc-editor.org/rfc/rfc9420">RFC 9420</a> ·
+            <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> ·
+            <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> ·
+            <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/">X-Wing</a> ·
+            <a href="https://github.com/LukaJCB/ts-mls">ts-mls</a> ·
+            <a href="/licenses.txt">Licenças</a> · <a href="/font-license.txt">Manrope</a>
+          </p>
+        </div>
       </section>
     </main>
     <dialog id="inspector" aria-labelledby="inspectorTitle">

@@ -1,0 +1,564 @@
+/* Mensageiro */
+.messenger {
+  max-width: 1600px;
+  padding-inline: clamp(14px, 2vw, 32px);
+}
+.messenger header {
+  min-height: 64px;
+}
+#chat {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  height: calc(100dvh - 65px);
+  min-height: 400px;
+}
+.sidebar {
+  border-right: 1px solid var(--line);
+  padding: 18px 18px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.sidebar h2,
+#empty h2 {
+  font-size: 22px;
+}
+#requests {
+  display: grid;
+  gap: 6px;
+}
+#requests:empty {
+  display: none;
+}
+#requests button {
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--accent);
+  background: var(--picked);
+  border: 0;
+}
+#requests button.pending {
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+  padding-inline: 10px;
+}
+#contacts {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Espaço para o contorno de foco. */
+  padding: 3px;
+  margin: -3px;
+  font-size: 15px;
+  color: var(--muted);
+}
+#contacts > p {
+  padding: 8px 0;
+}
+#contacts button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  padding: 10px;
+  margin-bottom: 2px;
+}
+#contacts button[aria-current] {
+  background: var(--picked);
+}
+#contacts button > div {
+  flex: 1;
+  min-width: 0;
+}
+#contacts button > div > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#contacts button small {
+  font-weight: 450;
+}
+#contacts button > div > span small {
+  font-size: 12px;
+  margin-left: 4px;
+}
+#contacts button.first {
+  color: var(--ink);
+  width: auto;
+  padding-inline: 18px;
+  margin-top: 6px;
+  display: none;
+}
+#contacts button > small {
+  font-size: 12px;
+  text-align: right;
+  flex: none;
+  align-self: flex-start;
+}
+#contacts button > small strong {
+  display: block;
+  margin: 4px 0 0 auto;
+  width: fit-content;
+  text-align: center;
+  border-radius: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  line-height: 20px;
+  background: var(--accent);
+  color: var(--on);
+}
+.self {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.self button {
+  margin-left: -10px;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+#connection {
+  white-space: nowrap;
+}
+#connection::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--edge);
+}
+#connection.online::before {
+  background: var(--ok);
+}
+.thread,
+#conversation {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+}
+#conversation {
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  position: relative;
+}
+#empty {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: clamp(20px, 7vh, 72px) 20px 32px;
+  overflow: auto;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+#empty > .bar {
+  justify-content: start;
+}
+#empty > p {
+  color: var(--muted);
+}
+#empty details,
+.stack details,
+#lab details,
+dialog details {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+#empty details + details {
+  margin-top: -12px;
+}
+#leaveStart,
+#back {
+  display: none;
+}
+#chat.talking #leaveStart {
+  display: grid;
+}
+.peerbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 8px 14px;
+}
+.peerbar h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+#info {
+  display: flex;
+  justify-content: start;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+}
+#info > svg {
+  --icon: 18;
+  color: var(--muted);
+}
+.peerTitle {
+  min-width: 0;
+}
+.peerTitle > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#peerName {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+.peerTitle small {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#session {
+  border-block: 1px solid var(--line);
+  padding-left: 24px;
+}
+#session summary {
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+#session summary::before {
+  order: 3;
+}
+#session summary svg {
+  flex: none;
+  --icon: 18;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: calc(36 / var(--icon));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#session[data-tone="attention"] summary {
+  color: var(--ink);
+}
+#session[data-tone="attention"] summary svg {
+  stroke: var(--warn);
+}
+#session > div {
+  margin: 2px 0 14px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+#session p {
+  font-size: 14px;
+  max-width: 68ch;
+}
+#session button {
+  font-size: 14px;
+  min-height: 40px;
+}
+#messages {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 6px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#messages:focus-visible {
+  outline-offset: -3px;
+}
+/* Empurra poucas mensagens para perto do campo de texto, sem impedir a rolagem. */
+#messages > :first-child {
+  margin-top: auto;
+}
+#messages .hint {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  max-width: 38ch;
+}
+#messages p {
+  max-width: min(76%, 620px);
+  padding: 9px 14px 3px;
+  background: var(--bubble);
+  border-radius: 16px 16px 16px 5px;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+#messages p > span {
+  display: block;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+#messages p.out {
+  align-self: flex-end;
+  background: var(--soft);
+  border-radius: 16px 16px 5px;
+}
+#messages p.joined {
+  margin-top: -11px;
+}
+#messages p button {
+  display: block;
+  margin: 0 -8px 0 auto;
+  padding: 3px 8px;
+  min-height: 26px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: 7px;
+}
+#messages p button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+#messages time {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px auto;
+}
+#messages > time:first-child {
+  margin-top: auto;
+}
+#latest {
+  grid-area: 3 / 1;
+  place-self: end center;
+  margin-bottom: 10px;
+  min-height: 38px;
+  font-size: 14px;
+  border-radius: 20px;
+  box-shadow: var(--raise);
+  z-index: 1;
+}
+#composer {
+  gap: 6px;
+  padding: 4px 0 16px 24px;
+}
+.compose {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  background: var(--surface);
+}
+.compose:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.compose:has(textarea:disabled) {
+  background: var(--hover);
+  border-color: var(--line);
+}
+.compose textarea {
+  border: 0;
+  outline: none;
+  background: none;
+  resize: none;
+  field-sizing: content;
+  min-height: 42px;
+  max-height: 184px;
+  padding: 10px 6px 8px 14px;
+  line-height: 1.5;
+}
+.compose button {
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.compose button:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--line);
+}
+#composer p,
+#composeCount {
+  font-size: 14px;
+  padding-inline: 16px;
+}
+#sendError {
+  color: var(--warn);
+  font-weight: 600;
+}
+#offline {
+  color: var(--muted);
+}
+#ownName {
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Proteção: painel flutuante quando está tudo certo, faixa quando pede decisão. */
+#conversation {
+  --side: max(16px, calc((100% - 860px) / 2));
+}
+.peerbar {
+  grid-area: 1 / 1;
+  padding-right: 250px;
+  border-bottom: 1px solid var(--line);
+}
+#session {
+  grid-area: 2 / 1;
+  padding-inline: var(--side);
+}
+#session[data-tone="calm"] {
+  grid-area: 1 / 1;
+  place-self: center end;
+  position: relative;
+  z-index: 3;
+  border: 0;
+  padding: 0;
+}
+#session[data-tone="calm"] summary {
+  max-width: 240px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+#session[data-tone="calm"] summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#session[data-tone="calm"] > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(380px, calc(100vw - 28px));
+  margin: 0;
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  background: var(--surface);
+  box-shadow: var(--raise);
+}
+#messages {
+  grid-area: 3 / 1;
+  padding-inline: var(--side);
+}
+#composer {
+  grid-area: 4 / 1;
+  padding-inline: var(--side);
+}
+#messages p {
+  position: relative;
+}
+#messages p.waiting {
+  outline: 1.5px dashed var(--edge);
+}
+/* No meio de um grupo, o horário fica ao lado e aparece com foco ou ponteiro. */
+@media (hover: hover) {
+  #messages p:has(+ .joined):not(.waiting) {
+    padding-bottom: 9px;
+  }
+  #messages p:has(+ .joined):not(.waiting) button {
+    position: absolute;
+    left: calc(100% + 6px);
+    bottom: 5px;
+    margin: 0;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  #messages p.out:has(+ .joined):not(.waiting) button {
+    left: auto;
+    right: calc(100% + 6px);
+  }
+  #messages p:hover button,
+  #messages p button:focus-visible {
+    /* biome-ignore lint/complexity/noImportantStyles: precisa vencer o estado recolhido do grupo. */
+    opacity: 1 !important;
+  }
+}
+
+/* Três caminhos para começar */
+#empty {
+  width: min(100%, 620px);
+  gap: var(--s3);
+}
+.entry {
+  position: relative;
+}
+#empty .entry {
+  margin: 0;
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+}
+/* Os três caminhos formam um só grupo, separado por linhas. */
+#empty #search.entry {
+  border-radius: var(--panel) var(--panel) 0 0;
+}
+#empty .entry + .entry {
+  margin-top: calc(-1px - var(--s3));
+}
+#empty details.entry:last-of-type {
+  border-radius: 0 0 var(--panel) var(--panel);
+}
+#search.entry {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: var(--s4);
+}
+.entry [data-glyph] {
+  display: grid;
+  color: var(--accent);
+}
+#empty .entry summary {
+  gap: var(--s4);
+}
+#empty .entry summary::before {
+  order: 3;
+  margin-left: auto;
+}
+.entry summary small {
+  display: block;
+  font-weight: 450;
+}
+#empty details + details {
+  margin-top: 0;
+}
+
+/* Entrega: o desenho acompanha a palavra, nunca a substitui. */
+#messages p button svg {
+  --icon: 15;
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: -3px;
+}
+#messages p button {
+  display: block;
+}
+#messages p button[data-state="Entregue"] svg {
+  stroke: var(--ok);
+}
+#contacts button[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  width: 2.5px;
+  height: 24px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+#contacts button {
+  position: relative;
+}

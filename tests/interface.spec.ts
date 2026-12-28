@@ -157,10 +157,10 @@ test("should_explain_with_real_limits_when_demonstrations_use_only_the_keyboard"
   await layers.nth(3).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".layerText h3")).toHaveText("Privacy");
-  await expect(page.locator(".plate.on")).toHaveCount(1);
+  await expect(page.locator(".layer.on")).toHaveCount(1);
   expect(
     await page
-      .locator(".plate .body")
+      .locator(".layer .body")
       .first()
       .evaluate((e) => getComputedStyle(e).transitionProperty),
   ).toBe("none");
@@ -181,20 +181,26 @@ test("should_explain_with_real_limits_when_demonstrations_use_only_the_keyboard"
   await page.keyboard.press("Enter");
   await expect(next).toBeFocused();
 
-  const size = page.locator(".sight > div", { hasText: "Tamanho" });
+  const size = page.locator("#views .sight > div", { hasText: "Tamanho" });
   await expect(size).toContainText("Exato");
-  await page.selectOption("#viewProfile", "v3");
+  await page.locator("#views .profile").getByRole("radio", { name: "Relação v3" }).check();
   await expect(size).toContainText("duas possíveis");
-  await expect(page.locator(".sight > div", { hasText: /^Horário/ })).toContainText("Visível");
+  await expect(page.locator("#views .sight > div", { hasText: /^Horário/ })).toContainText(
+    "Visível",
+  );
 
   await page.click("nav [data-page=lab]");
-  await page.click("[data-mode=concepts]");
+  await page.click("[data-mode=simulate]");
   // Mesmas respostas de tests/exposure.test.ts: 1 a 4 antes da cópia, 7 e 8 depois da renovação.
   const fates = () => page.locator(".timeline li:not(.event) span").allInnerTexts();
   const pattern = async (profile: string, renew: string, attacker = "passive") => {
-    await page.selectOption("#evoRenew", renew);
-    await page.selectOption("#evoAttacker", attacker);
-    await page.selectOption("#evoProfile", profile);
+    // Opções que não se aplicam ao perfil ficam desabilitadas. Aqui a ordem evita esse estado.
+    const pick = (id: string, value: string) => page.check(`${id} input[value=${value}]`);
+    await pick("#evoProfile", "mls");
+    await pick("#evoRenew", "exposed");
+    await pick("#evoAttacker", attacker);
+    await pick("#evoRenew", renew);
+    await pick("#evoProfile", profile);
     return (await fates())
       .map((x) => ({ abre: "A", "não abre": "-", "sem ensaio": "?" })[x])
       .join("");
@@ -205,11 +211,40 @@ test("should_explain_with_real_limits_when_demonstrations_use_only_the_keyboard"
   expect(await pattern("v3", "exposed")).toBe("AAAAAA--");
   expect(await pattern("v3", "none")).toBe("AAAAAAAA");
   expect(await pattern("v1", "exposed")).toBe("AAAAAAAA");
-  await page.click("#compareHonest");
+  await page.locator("#compare").scrollIntoViewIfNeeded();
+  await page.check("#swap input[value=honest]");
   await expect(page.locator(".prints .verdict")).toContainText("batem");
   await expect(page.locator(".prints mark")).toHaveCount(0);
-  await page.click("#compareSwap");
+  await page.check("#swap input[value=swap]");
   await expect(page.locator(".prints .failed")).toContainText("não batem");
   expect(requests).toEqual([]);
   expect(problems).toEqual([]);
+});
+test("should_show_recorded_sample_when_pointer_crosses_chart", async ({ page }) => {
+  await page.goto("/");
+  await page.click("[data-page=lab]");
+  await page.fill("#count", "8");
+  await page.click("#run");
+  await expect(page.locator("#bars .speck").first()).toBeAttached({ timeout: 40000 });
+  // O valor da dica precisa existir nos dados gravados desta execução.
+  const recorded = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((x) => x.startsWith("entrelace.lab.v2."));
+    const run = JSON.parse(localStorage.getItem(key ?? "") ?? "{}");
+    return run.rows
+      .filter((x: { algorithm: string }) => x.algorithm === "X-Wing")
+      .flatMap((x: object) => Object.values(x))
+      .filter((x: unknown) => typeof x === "number")
+      .map((x: number) => x.toLocaleString("pt-BR", { maximumFractionDigits: 4 }));
+  });
+  const chart = page.locator("#bars > div").nth(2);
+  const box = await chart.locator("svg").boundingBox();
+  if (!box) throw Error("Gráfico sem área.");
+  for (const part of [0.1, 0.5, 0.9]) {
+    await page.mouse.move(box.x + box.width * part, box.y + 15);
+    const shown = (await chart.locator(".tip b").innerText()).replace(" ms", "");
+    expect(recorded).toContain(shown);
+    await expect(chart.locator(".speck.near")).toHaveCount(1);
+  }
+  await page.mouse.move(0, 0);
+  await expect(chart.locator(".tip")).toBeHidden();
 });

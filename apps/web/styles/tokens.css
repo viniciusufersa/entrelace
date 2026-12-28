@@ -1,0 +1,96 @@
+/* Tokens semânticos. Nenhum outro arquivo define cor de texto, superfície ou estado. */
+:root {
+  --base: #f7f8fc;
+  --surface: #fff;
+  --ink: #141932;
+  --muted: #525a71;
+  --line: #dfe2ed;
+  --edge: #868da6;
+  --accent: #4945ce;
+  --strong: #35319f;
+  --soft: #ebeaff;
+  --hover: #eceef6;
+  --well: #eff1f8;
+  --picked: #f3f3fd;
+  --rim: #cfd3e2;
+  --on: #fff;
+  --ok: #126955;
+  --warn: #a12439;
+  --teal: #087f87;
+  --series1: #4965bd;
+  --series2: #a45423;
+  --series3: #7142bc;
+  --bubble: #eceef6;
+  --chosen: #fff;
+  --raise: 0 10px 34px #14193224;
+  --violet: #8f8bea;
+  --violetTop: #c9c7fb;
+  --violetDeep: #6b67d6;
+  --green: #4fb0a8;
+  --greenTop: #a5dcd5;
+  --greenDeep: #2a8c86;
+  --face: #fff;
+  --faceLeft: #eef0f8;
+  --faceRight: #dcdfec;
+  --guide: #e6e8f2;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  /* Espaço, forma e movimento valem para os dois temas. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  /* Raios concêntricos: miolo, controle e painel. */
+  --inner: 7px;
+  --radius: 10px;
+  --panel: 14px;
+  /* Alturas: ação compacta, controle e campo. */
+  --small: 36px;
+  --control: 42px;
+  --field: 46px;
+  /* Lado do ícone. O traço é calculado para medir 1,5 px em qualquer tamanho. */
+  --icon: 20;
+  --lift: 0 1px 2px #1419321a;
+  --quick: 0.14s;
+  --slow: 0.28s;
+  color-scheme: light;
+}
+:root.dark {
+  --base: #101223;
+  --surface: #181b2f;
+  --ink: #f0f1fa;
+  --muted: #b3b9d0;
+  --line: #2c3047;
+  --edge: #727a99;
+  --accent: #b8b6ff;
+  --strong: #d3d1ff;
+  --soft: #2a2c50;
+  --hover: #1f2238;
+  --well: #14172a;
+  --picked: #20233f;
+  --rim: #3d425e;
+  --on: #15172b;
+  --ok: #75dbbd;
+  --warn: #ffa7bb;
+  --teal: #70d7cd;
+  --series1: #6f86f0;
+  --series2: #d9772f;
+  --series3: #a86ce0;
+  --bubble: #1f2238;
+  --chosen: #3a3d68;
+  --raise: 0 10px 34px #00000066;
+  --violet: #7a75d8;
+  --violetTop: #a19df2;
+  --violetDeep: #55509f;
+  --green: #3f9790;
+  --greenTop: #76cfc6;
+  --greenDeep: #296b67;
+  --face: #242842;
+  --faceLeft: #1c2038;
+  --faceRight: #15182c;
+  --guide: #1f2339;
+  color-scheme: dark;
+}

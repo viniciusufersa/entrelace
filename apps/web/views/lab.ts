@@ -1,10 +1,20 @@
-import { ask } from "./ask.ts";
-import { script } from "./trusted.ts";
-import { version } from "../../packages/version.ts";
-import { recordTrial } from "../lab/records.ts";
-import type { Series, Exercise } from "../lab/mls/conversation.ts";
-import { metrics, csv, type run } from "../lab/experiment.ts";
-import type { demonstration } from "../lab/synthetic.ts";
+import { ask } from "../ui/ask.ts";
+import { tabs } from "../ui/choices.ts";
+import { action, el, find, group, number, press, shape } from "../ui/dom.ts";
+import { glyph, type Glyph } from "../drawing/glyphs.ts";
+import { script } from "../trusted.ts";
+import { version } from "../../../packages/version.ts";
+import { recordTrial } from "../../lab/records.ts";
+import type { Series, Exercise } from "../../lab/mls/conversation.ts";
+import { metrics, csv, type run } from "../../lab/experiment.ts";
+import type { demonstration } from "../../lab/synthetic.ts";
+import { pipeline, properties } from "./concepts.ts";
+import { evidence } from "./evidence.ts";
+import { exposure } from "./exposure.ts";
+import { encapsulation, hybrid } from "./kem.ts";
+import { comparison } from "./prints.ts";
+import { showEnvelope, showRegistry, showRelation, showSession } from "./protocols.ts";
+import { visibility } from "./visibility.ts";
 type Report = Awaited<ReturnType<typeof run>> & {
   app?: string;
   runtime: string;
@@ -12,20 +22,8 @@ type Report = Awaited<ReturnType<typeof run>> & {
   versions: Record<string, string>;
 };
 type Demo = Awaited<ReturnType<typeof demonstration>>;
-const number = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 const get = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string) => get(id) as HTMLButtonElement;
-function el<T extends keyof HTMLElementTagNameMap>(tag: T, text = "") {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  return node;
-}
-function action(label: string, click: () => void) {
-  const b = el("button", label);
-  b.type = "button";
-  b.onclick = click;
-  return b;
-}
 function table(target: string, fields: string[], rows: (string | number)[][]) {
   const grid = el("table");
   const head = grid.createTHead().insertRow();
@@ -51,7 +49,14 @@ function table(target: string, fields: string[], rows: (string | number)[][]) {
   frame.append(grid);
   get(target).replaceChildren(frame);
 }
-type Range = { name: string; lo: number; mid: number; hi: number; end: number };
+type Range = {
+  name: string;
+  lo: number;
+  mid: number;
+  hi: number;
+  end: number;
+  samples?: number[];
+};
 // Marcas em 1, 2, 2,5 ou 5 vezes uma potência de dez, para o eixo ter valores legíveis.
 export function ticks(max: number) {
   const raw = Math.max(max, 1e-4) / 4;
@@ -64,61 +69,102 @@ const drawing = new WeakMap<HTMLElement, () => void>();
 const resized = new ResizeObserver((entries) => {
   for (const { target } of entries) drawing.get(target as HTMLElement)?.();
 });
-// Sem distribuição, desenha barras desde o zero. Com distribuição, quartis, mediana e P95.
-function plot(target: string, rows: Range[], unit: string, spread = false) {
+// Sem distribuição, desenha barras desde o zero. Com distribuição, quartis, mediana, P95 e amostras.
+function plot(
+  target: string,
+  rows: Range[],
+  unit: string,
+  spread = false,
+  choose?: (name: string) => void,
+) {
   const root = get(target);
   const marks = ticks(Math.max(...rows.map((r) => r.end)));
   const max = marks[marks.length - 1];
-  const ns = "http://www.w3.org/2000/svg";
   const charts = rows.map((r) => {
-    const line = el("div");
-    const caption = el("div");
-    const text = `${number(r.mid)} ${unit}`;
-    caption.append(el("strong", r.name), el("span", text));
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("aria-hidden", "true");
-    const title = document.createElementNS(ns, "title");
-    title.textContent = spread
-      ? `${r.name} · mediana ${text} · P25 ${number(r.lo)} · P75 ${number(r.hi)} · P95 ${number(r.end)}`
-      : `${r.name} · ${text}`;
-    line.append(caption, svg);
-    return { r, line, svg, title };
+    const svg = shape("svg", { "aria-hidden": "true", class: spread ? "tall" : "" });
+    const name = choose ? action(r.name, () => choose(r.name)) : el("strong", r.name);
+    if (choose) name.setAttribute("aria-pressed", "false");
+    const tip = group("p", "tip");
+    tip.hidden = true;
+    tip.setAttribute("aria-hidden", "true");
+    const value = group("span", "", el("b", number(r.mid)), ` ${unit}`);
+    const line = group("div", "", group("div", "", name, value), svg, tip);
+    if (spread) inspectRow(line, svg, tip, r, unit);
+    return { r, svg, line };
   });
-  const axis = el("footer");
-  axis.className = "scale";
+  const axis = el("footer", "", "scale");
   axis.append(...marks.map((v) => el("span", number(v))));
   root.replaceChildren(...charts.map((c) => c.line), axis);
   function render() {
     const width = root.clientWidth;
     if (!width) return;
     const x = (v: number) => (v / max) * width;
+    const tall = spread ? 46 : 30;
     for (const [i, mark] of Array.from(axis.children).entries())
       (mark as HTMLElement).style.left = `${x(marks[i])}px`;
-    for (const { r, svg, title } of charts) {
-      svg.replaceChildren(title);
-      const shape = (tag: string, name: string, values: Record<string, number>) => {
-        const item = document.createElementNS(ns, tag);
-        item.setAttribute("class", name);
-        for (const [key, value] of Object.entries(values)) item.setAttribute(key, String(value));
-        svg.append(item);
-      };
-      // Área transparente para a dica aparecer em toda a linha.
-      shape("rect", "hit", { x: 0, y: 0, width, height: 30, "fill-opacity": 0 });
-      for (const v of marks) shape("line", "grid", { x1: x(v), x2: x(v), y1: 0, y2: 30 });
+    for (const { r, svg } of charts) {
+      const add = (tag: string, name: string, values: Record<string, number>) =>
+        svg.append(shape(tag, { class: name, ...values }));
+      svg.replaceChildren();
+      // Área transparente para o ponteiro ser lido em toda a linha.
+      add("rect", "hit", { x: 0, y: 0, width, height: tall, "fill-opacity": 0 });
+      for (const v of marks)
+        add("line", v ? "grid" : "grid zero", { x1: x(v), x2: x(v), y1: 0, y2: tall });
       if (!spread) {
-        shape("rect", "bar", { x: 0, y: 7, width: Math.max(x(r.mid), 2), height: 16, rx: 3 });
+        add("rect", "rail", { x: 0, y: 10, width, height: 10, rx: 2 });
+        add("rect", "bar", { x: 0, y: 10, width: Math.max(x(r.mid), 2), height: 10, rx: 2 });
         continue;
       }
-      shape("line", "whisker", { x1: x(r.lo), x2: x(r.end), y1: 15, y2: 15 });
+      add("line", "whisker", { x1: x(r.lo), x2: x(r.end), y1: 15, y2: 15 });
       const wide = Math.max(x(r.hi) - x(r.lo), 2);
-      shape("rect", "box", { x: x(r.lo), y: 6, width: wide, height: 18, rx: 3 });
-      shape("line", "whisker", { x1: x(r.end), x2: x(r.end), y1: 8, y2: 22 });
-      shape("circle", "dot", { cx: x(r.mid), cy: 15, r: 6 });
+      add("rect", "box", { x: x(r.lo), y: 8, width: wide, height: 14, rx: 3 });
+      add("line", "whisker", { x1: x(r.end), x2: x(r.end), y1: 10, y2: 20 });
+      add("line", "median", { x1: x(r.mid), x2: x(r.mid), y1: 5, y2: 25 });
+      // A altura só separa pontos vizinhos. A posição horizontal é a medida.
+      for (const [i, v] of (r.samples ?? []).entries())
+        if (v <= max)
+          add("circle", "speck", {
+            cx: x(v),
+            cy: 31 + ((i * 5) % 12),
+            r: 2,
+            "data-value": v,
+            "data-order": i + 1,
+          });
     }
   }
   drawing.set(root, render);
   resized.observe(root);
   render();
+}
+// Ao passar o ponteiro, mostra a amostra medida mais próxima. Nada é interpolado.
+function inspectRow(line: HTMLElement, svg: SVGElement, tip: HTMLElement, r: Range, unit: string) {
+  svg.onpointermove = (event) => {
+    const specks = [...svg.querySelectorAll<SVGElement>(".speck")];
+    if (!specks.length) return;
+    const left = svg.getBoundingClientRect().left;
+    const at = (x: SVGElement) => Number(x.getAttribute("cx"));
+    const near = specks.reduce((a, b) =>
+      Math.abs(at(b) + left - event.clientX) < Math.abs(at(a) + left - event.clientX) ? b : a,
+    );
+    for (const x of specks) x.classList.toggle("near", x === near);
+    tip.replaceChildren(
+      el("b", `${number(Number(near.dataset.value))} ${unit}`),
+      ` amostra ${near.dataset.order} de ${r.samples?.length}`,
+    );
+    tip.hidden = false;
+    const edge = tip.offsetWidth / 2;
+    tip.style.left = `${Math.min(Math.max(at(near), edge), line.clientWidth - edge)}px`;
+  };
+  svg.onpointerleave = () => {
+    tip.hidden = true;
+    for (const x of svg.querySelectorAll(".near")) x.classList.remove("near");
+  };
+}
+function running(done = 0, total = 0) {
+  const bar = get("done") as HTMLProgressElement;
+  bar.hidden = !total;
+  bar.max = total || 1;
+  bar.value = done;
 }
 function download(name: string, value: string) {
   const a = document.createElement("a");
@@ -134,19 +180,53 @@ function show(data: Report) {
   get("results").hidden = false;
   get("before").hidden = true;
   const metric = get("metric") as HTMLSelectElement;
+  let selected = "";
   function chart() {
     const stats = data.summary.map((s) => ({ name: s.algorithm, ...s.times[metric.value] }));
+    // Só entram amostras gravadas na própria execução. Registros antigos podem não trazer todas.
+    const samples = (name: string) =>
+      data.rows
+        .filter((row) => row.algorithm === name)
+        .map((row) => Number((row as unknown as Record<string, unknown>)[metric.value]))
+        .filter(Number.isFinite);
+    const top = Math.max(...ticks(Math.max(...stats.map((r) => r.p95))));
+    // Gráfico, tabela e leitura mostram sempre o mesmo mecanismo.
+    const choose = (name: string) => {
+      selected = selected === name ? "" : name;
+      mark();
+    };
+    const mark = () => {
+      press(document.querySelectorAll("#bars button"), (b) => b.textContent === selected);
+      for (const row of document.querySelectorAll("#statistics tbody tr"))
+        row.classList.toggle("on", row.firstElementChild?.textContent === selected);
+      const r = stats.find((x) => x.name === selected);
+      const above = r ? samples(r.name).filter((v) => v > top).length : 0;
+      get("reading").textContent = r
+        ? `${r.name}: mediana ${number(r.median)} ms, metade central de ${number(r.p25)} a ${number(r.p75)} ms, P95 ${number(r.p95)} ms.${above ? ` ${above} ${above === 1 ? "amostra fica" : "amostras ficam"} acima da escala.` : ""}`
+        : "Selecione um mecanismo para destacar os valores dele.";
+    };
     plot(
       "bars",
-      stats.map((r) => ({ name: r.name, lo: r.p25, mid: r.median, hi: r.p75, end: r.p95 })),
+      stats.map((r) => ({
+        name: r.name,
+        lo: r.p25,
+        mid: r.median,
+        hi: r.p75,
+        end: r.p95,
+        samples: samples(r.name),
+      })),
       "ms",
       true,
+      choose,
     );
     table(
       "statistics",
       ["Mecanismo", "P25", "P50", "P75", "P95", "IQR", "Zeros"],
       stats.map((r) => [r.name, r.p25, r.median, r.p75, r.p95, r.iqr, r.zeros]),
     );
+    for (const row of document.querySelectorAll<HTMLElement>("#statistics tbody tr"))
+      row.onclick = () => choose(row.firstElementChild?.textContent ?? "");
+    mark();
   }
   metric.onchange = chart;
   chart();
@@ -187,6 +267,7 @@ function show(data: Report) {
   button("csv").onclick = () => download("entrelace.csv", csv(data.rows));
 }
 const prefix = "entrelace.lab.v2.";
+const empty = (text: string) => el("p", text, "aside");
 const removal = {
   title: "Excluir esta execução?",
   text: "Só este registro sai do navegador. Exporte antes se quiser guardar os dados.",
@@ -201,12 +282,8 @@ function archive() {
       .filter((k) => k.startsWith(prefix))
       .sort()
       .reverse();
-    if (
-      !names.length &&
-      !get("sessionRuns").children.length &&
-      !get("recordHistory").children.length
-    )
-      root.append(el("p", "Nada por aqui ainda. Execute um experimento em Medições."));
+    if (!names.length)
+      root.append(empty("Nada por aqui ainda. Execute um experimento em Medições."));
     const newer = new Map<string, Report>();
     for (const key of names) {
       const entry = el("article");
@@ -218,7 +295,7 @@ function archive() {
       });
       try {
         const d: Report = JSON.parse(localStorage.getItem(key) ?? "");
-        const group = JSON.stringify([
+        const setup = JSON.stringify([
           d.runtime,
           d.cores,
           d.versions,
@@ -227,7 +304,7 @@ function archive() {
           d.payloadBytes,
           d.method,
         ]);
-        const later = newer.get(group);
+        const later = newer.get(setup);
         if (later) {
           const changes = d.summary.map((r, i) => {
             const diff = later.summary[i].times.setupMs.median - r.times.setupMs.median;
@@ -240,7 +317,7 @@ function archive() {
           trend.className = "trend";
           entry.append(trend);
         }
-        newer.set(group, d);
+        newer.set(setup, d);
         const date = new Date(d.started).toLocaleString("pt-BR");
         const summary = d.summary
           .map((r) => `${r.algorithm} · ${number(r.times.setupMs.median)} ms`)
@@ -268,88 +345,20 @@ function archive() {
     root.textContent = "O navegador bloqueou o histórico local.";
   }
 }
-export { mode as openLab };
-function mode(id: string) {
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#modes button")) {
-    const name = b.dataset.mode as string;
-    b.setAttribute("aria-pressed", String(name === id));
-    get(name).hidden = name !== id;
-  }
-  if (id === "archive") {
+let open: (tab: HTMLElement) => void;
+export function openLab(id: string, query = "") {
+  open(find(`[data-mode=${id}]`));
+  if (query) find(query).scrollIntoView();
+}
+const mode = openLab;
+function reveal(tab: HTMLElement) {
+  for (const b of document.querySelectorAll<HTMLElement>("#modes button"))
+    get(b.dataset.mode as string).hidden = b !== tab;
+  if (tab.dataset.mode === "archive") {
     recordHistory();
     sessionArchive();
     archive();
   }
-}
-function explore(d: Demo) {
-  const steps = [
-    [
-      "Identidades",
-      "Duas identidades descartáveis com chaves públicas X-Wing e Ed25519. Identificador da mensagem: " +
-        d.id,
-    ],
-    [
-      "Encapsulamento",
-      "O emissor criou um contexto HPKE para a chave pública de destino. X-Wing produziu " +
-        d.encBytes +
-        " bytes de encapsulamento.",
-    ],
-    [
-      "Derivação",
-      "HKDF-SHA-256 no HPKE deriva a chave e o nonce base com o contexto do protocolo. Etapa interna sem medição isolada.",
-    ],
-    [
-      "Cifra e assinatura",
-      `AES-256-GCM gerou ${d.bodyBytes} bytes com a tag. Ed25519 assinou o envelope.`,
-    ],
-    [
-      "Canal",
-      "Transmissão simulada em memória. Envelope JSON de " +
-        d.bytes +
-        " bytes. Corpo em Base64: " +
-        d.cipher,
-    ],
-    [
-      "Recepção",
-      "Assinatura verificada. O receptor desencapsulou, derivou o contexto e validou a tag. Texto recuperado: " +
-        d.opened,
-    ],
-    [
-      "Novo envio",
-      d.independent && d.staticRecipient
-        ? "O segundo encapsulamento diferiu do primeiro. A identidade receptora permaneceu igual. Não há ratchet."
-        : "Resultado inesperado na comparação dos dois envios.",
-    ],
-  ];
-  const list = get("steps");
-  function select(index: number) {
-    get("route").dataset.profile = "hpke";
-    get("route").dataset.direction = "forward";
-    get("route").hidden = false;
-    get("route").dataset.stage = String(index);
-    get("journey").textContent = [
-      "Identidades",
-      "X-Wing",
-      "HKDF",
-      "AES-GCM + assinatura",
-      `${d.bytes} B em memória`,
-      "Abertura validada",
-      "Outro contexto",
-    ][index];
-    for (const [i, node] of Array.from(list.children).entries())
-      node.setAttribute("aria-pressed", String(index === i));
-    get("detail").replaceChildren(
-      el("h3", steps[index][0]),
-      el("p", steps[index][1]),
-      action(index === steps.length - 1 ? "Reiniciar percurso" : "Próxima etapa", () =>
-        select((index + 1) % steps.length),
-      ),
-    );
-  }
-  list.replaceChildren(
-    ...steps.map(([label], i) => action(`${i + 1} · ${label}`, () => select(i))),
-  );
-  select(0);
 }
 function verdict(ok: boolean, text: string) {
   const node = el("span", ok ? text : "Inesperado");
@@ -395,6 +404,7 @@ function simulate(d: Demo) {
   );
 }
 export function setupLab() {
+  const status = get("progress");
   // Tabelas largas rolam na horizontal e precisam receber foco pelo teclado.
   for (const frame of document.querySelectorAll<HTMLElement>(".tableFrame")) frame.tabIndex = 0;
   for (const id of ["runRecords", "recordCheck", "recordTrace"])
@@ -404,14 +414,42 @@ export function setupLab() {
   plot(
     "sizePlot",
     ["X25519", "ML-KEM-768", "X-Wing"].map((name, i) => {
-      const v = [32, 1088, 1120][i];
+      const v = [encapsulation.classic, encapsulation.quantum, encapsulation.both][i];
       return { name, lo: 0, mid: v, hi: v, end: v };
     }),
     "B",
   );
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#modes button"))
-    b.onclick = () => mode(b.dataset.mode as string);
-  const status = get("progress");
+  for (const b of document.querySelectorAll<HTMLElement>("#modes button")) {
+    const panel = get(b.dataset.mode as string);
+    b.prepend(glyph(b.dataset.glyph as Glyph));
+    b.id = `tab-${panel.id}`;
+    b.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", b.id);
+  }
+  open = tabs(get("modes"), reveal);
+  open(find("[data-mode=bench]"));
+  hybrid();
+  pipeline();
+  properties((query) => openLab("simulate", query));
+  exposure();
+  comparison();
+  visibility(find("#visibility .viewHost"));
+  evidence();
+  get("routeArt").tabIndex = 0;
+  get("routeArt").setAttribute("role", "region");
+  get("routeArt").setAttribute("aria-label", "Diagrama do percurso");
+  button("relationTrace").onclick = async () => {
+    button("relationTrace").disabled = true;
+    try {
+      await showRelation();
+      status.textContent = "Relação sintética encerrada. Chaves descartadas.";
+    } catch {
+      status.textContent = "Não foi possível executar o envelope v3 neste navegador.";
+    } finally {
+      button("relationTrace").disabled = false;
+    }
+  };
   const study = get("study") as HTMLSelectElement;
   study.onchange = () => selectStudy(study.value === "sessions");
   function execute(kind: "bench" | "trace" | "simulate") {
@@ -422,7 +460,8 @@ export function setupLab() {
     function busy(value: boolean) {
       for (const item of document.querySelectorAll<HTMLButtonElement>("#modes button"))
         item.disabled = value;
-      for (const id of ["run", "trace", "simulateRun"]) button(id).disabled = value;
+      for (const id of ["run", "trace", "simulateRun", "relationTrace"])
+        button(id).disabled = value;
       study.disabled = value;
       for (const input of inputs)
         input.disabled =
@@ -442,6 +481,7 @@ export function setupLab() {
     status.textContent = "Preparando chaves descartáveis…";
     function end(text: string) {
       worker.terminate();
+      running();
       busy(false);
       status.textContent = text;
     }
@@ -450,6 +490,8 @@ export function setupLab() {
     worker.onmessage = ({ data: r }) => {
       if (r.error) return end("Falha na validação. Esta execução não foi salva.");
       if (r.done) {
+        running(r.done, r.total);
+        running(r.done, r.total);
         status.textContent =
           "Medição em andamento · " +
           r.done +
@@ -460,7 +502,7 @@ export function setupLab() {
       }
       if (r.demo) {
         end("Sessão sintética encerrada. Chaves descartadas com o worker.");
-        if (kind === "trace") explore(r.demo);
+        if (kind === "trace") showEnvelope(r.demo);
         else simulate(r.demo);
         return;
       }
@@ -609,74 +651,17 @@ function sessionArchive() {
       );
       list.append(item);
     }
+    if (!list.children.length) list.append(empty("Nenhuma conversa medida."));
   } catch {
     list.textContent = "Histórico de conversas sintéticas indisponível.";
   }
-}
-function showTrace(d: Exercise) {
-  const route = get("route");
-  route.hidden = false;
-  route.dataset.profile = "mls";
-  const steps = [
-    [
-      "Sessão",
-      `Identidades sintéticas fixadas. Sessão ${d.sessionId} · MLS 1.0 · suíte 0x${d.suite.toString(16)}`,
-    ],
-    [
-      "Welcome",
-      `Bia ingressou na época ${d.original} com a árvore incluída no Welcome. Os dois estados concordaram sobre a transcrição.`,
-    ],
-    [
-      "Gerações",
-      "Ana enviou duas mensagens e Bia enviou uma antes das entregas. A árvore de segredos MLS avança por emissor.",
-    ],
-    [
-      "Fora de ordem",
-      `Aberturas confirmadas na ordem ${d.order.join(" → ")}. A janela configurada retém até quatro gerações.`,
-    ],
-    [
-      "Repetição",
-      d.replayRejected
-        ? "A biblioteca rejeitou a geração já processada."
-        : "A repetição foi aceita.",
-    ],
-    [
-      "Commit",
-      `Bia enviou um Commit de ${d.renewal} B. A época avançou para ${d.epoch} e Ana abriu a mensagem ${d.post}.`,
-    ],
-    [
-      "Persistência",
-      `Ensaio real em memória · dois estados codificados e restaurados, ${d.codec.stateBytes} B. No mensageiro, a reserva precede a cifra e o cofre guarda o quadro antes da transmissão. Esta etapa do mensageiro é ilustrativa aqui.`,
-    ],
-    [
-      "Encerramento",
-      "A execução terminou. Os buffers sinalizados pela biblioteca foram sobrescritos e o worker foi encerrado. Não há garantia de apagamento físico.",
-    ],
-  ];
-  const list = get("steps");
-  function select(i: number) {
-    route.dataset.stage = String([0, 4, 1, 5, 5, 4, 1, 0][i]);
-    route.dataset.direction = i === 5 ? "back" : "forward";
-    get("journey").textContent = steps[i][0];
-    for (const [j, b] of Array.from(list.children).entries())
-      b.setAttribute("aria-pressed", String(j === i));
-    get("detail").replaceChildren(
-      el("h3", steps[i][0]),
-      el("p", steps[i][1]),
-      action(i === steps.length - 1 ? "Rever sessão" : "Próxima etapa", () =>
-        select((i + 1) % steps.length),
-      ),
-    );
-  }
-  list.replaceChildren(...steps.map(([name], i) => action(`${i + 1} · ${name}`, () => select(i))));
-  select(0);
 }
 function sessionWorker(kind: "bench" | "trace" | "check") {
   const worker = new Worker(script("/sessions-worker.js"), { type: "module" });
   const status = get("progress");
   const inputs = Array.from(
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement | HTMLInputElement>(
-      "#modes button,#params input:enabled,#study,#trace,#sessionTrace,#sessionCheck,#simulateRun,#run",
+      "#modes button,#params input:enabled,#study,#paths button,#sessionCheck,#simulateRun,#run",
     ),
   );
   inputs.forEach((x) => {
@@ -687,6 +672,7 @@ function sessionWorker(kind: "bench" | "trace" | "check") {
   status.textContent = "Estabelecendo sessões descartáveis…";
   function end(text: string) {
     worker.terminate();
+    running();
     inputs.forEach((x) => {
       x.disabled = false;
     });
@@ -704,7 +690,7 @@ function sessionWorker(kind: "bench" | "trace" | "check") {
     end("Ensaio encerrado · sem estado de sessão persistente.");
     if (r.demo) {
       const d: Exercise = r.demo;
-      if (kind === "trace") showTrace(d);
+      if (kind === "trace") showSession(d);
       else
         get("sessionChecks").replaceChildren(
           el(
@@ -793,6 +779,7 @@ function recordHistory() {
       );
       root.append(card);
     }
+    if (!root.children.length) root.append(empty("Nenhuma prova medida."));
   } catch {
     root.textContent = "Histórico de provas indisponível.";
   }
@@ -829,31 +816,7 @@ async function runRecords(id: string) {
         ),
       );
     }
-    if (id === "recordTrace") {
-      const route = get("route");
-      route.hidden = false;
-      route.dataset.profile = "mls";
-      route.dataset.direction = "forward";
-      const steps = ["Três versões", "Inclusão", "Consistência", "Outra visão", "Comparação"];
-      const texts = [
-        `Raiz anterior · ${r.roots[0]}`,
-        `A folha mais recente reconstruiu a raiz A · ${r.roots[1]}`,
-        "A prova ligou as três primeiras versões à quarta.",
-        `Uma segunda quarta versão também preservou o prefixo. Raiz B · ${r.roots[2]}`,
-        r.controls.fork
-          ? "Raízes diferentes na mesma versão. Interrompa a comunicação até conferir a origem."
-          : "Divergência não identificada.",
-      ];
-      function choose(i: number) {
-        route.dataset.stage = String(i);
-        get("journey").textContent = steps[i];
-        get("detail").replaceChildren(el("h3", steps[i]), el("p", texts[i]));
-        for (const [j, node] of Array.from(get("steps").children).entries())
-          node.setAttribute("aria-pressed", String(i === j));
-      }
-      get("steps").replaceChildren(...steps.map((s, i) => action(s, () => choose(i))));
-      choose(0);
-    }
+    if (id === "recordTrace") showRegistry(r);
     try {
       localStorage.setItem(recordPrefix + r.started, JSON.stringify(r));
     } catch {

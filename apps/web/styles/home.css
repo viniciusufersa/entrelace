@@ -1,0 +1,553 @@
+/* Página inicial */
+.hero {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  gap: 24px;
+  align-items: center;
+  min-height: min(760px, calc(100svh - 81px));
+  padding: 32px 0;
+}
+.edition {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+}
+h1 {
+  font-size: clamp(52px, 6.6vw, 96px);
+  font-weight: 640;
+  letter-spacing: -0.062em;
+  line-height: 0.98;
+  margin: 20px 0 26px -0.04em;
+}
+.intro {
+  font-size: clamp(17px, 1.35vw, 19px);
+  max-width: 27em;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+.copy button {
+  min-height: 50px;
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.key::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: var(--accent);
+}
+.key.teal::before {
+  background: var(--teal);
+}
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 28px 64px;
+  padding: clamp(44px, 5.6vw, 76px) 0;
+  border-top: 1px solid var(--line);
+}
+.band p,
+.band dd,
+.band li {
+  color: var(--muted);
+}
+.band .prose {
+  display: grid;
+  gap: 20px;
+}
+.band .prose p {
+  max-width: 64ch;
+}
+.band p.lead {
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.terms {
+  display: grid;
+}
+.terms div {
+  display: grid;
+  grid-template-columns: 13em 1fr;
+  gap: 4px 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.terms div:first-child {
+  border: 0;
+  padding-top: 0;
+}
+dt {
+  font-weight: 680;
+}
+.band details,
+.feature details {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 12px;
+}
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding: clamp(44px, 5.6vw, 76px) 0;
+  border-top: 1px solid var(--line);
+}
+.featureHead {
+  display: grid;
+  gap: 12px;
+}
+.featureHead p,
+.feature details,
+.aside {
+  color: var(--muted);
+  max-width: 68ch;
+}
+.aside {
+  font-size: 14px;
+}
+
+/* Camadas */
+.layers {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 330px);
+  align-items: center;
+}
+.layerList {
+  position: relative;
+  align-self: stretch;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.layerList button {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+  padding-inline: 10px;
+  margin-left: -10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.layerList [aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.layerArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.layer {
+  cursor: pointer;
+}
+.layer .body {
+  transition: transform 0.25s ease-out;
+}
+/* As camadas de cima se afastam para mostrar a escolhida. */
+.layer.above .body {
+  transform: translateY(-30px);
+}
+.layer path {
+  stroke: var(--edge);
+  stroke-width: 1;
+  fill: none;
+  stroke-linejoin: round;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+.layer .top,
+.layer .side {
+  fill: var(--base);
+}
+.layer:hover .top {
+  fill: var(--hover);
+}
+.layer .motif .fill {
+  fill: var(--line);
+}
+.layer .dashed {
+  stroke-dasharray: 3 4;
+}
+.layer .motif .teal {
+  stroke: var(--teal);
+}
+.layer .motif .violet {
+  stroke: var(--accent);
+}
+.layer.on .top {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.layer.on .side,
+.layer.on .edge {
+  fill: var(--strong);
+  stroke: var(--strong);
+}
+.layer.on .motif path {
+  stroke: var(--on);
+}
+.layer.on .motif .fill {
+  fill: color-mix(in srgb, var(--on) 32%, transparent);
+}
+.lead {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.dot {
+  fill: var(--accent);
+}
+.layerText {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-height: 320px;
+}
+.layerText h3 {
+  font-size: 25px;
+}
+.layerText h4 {
+  margin-top: 8px;
+}
+.layerText p {
+  color: var(--muted);
+}
+.layerText small {
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Percurso */
+.demo {
+  display: grid;
+  gap: 24px;
+}
+.stages {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  counter-reset: stage;
+}
+.stages li {
+  counter-increment: stage;
+  border-top: 2px solid var(--line);
+}
+.stages li.done,
+.stages li:has([aria-current]) {
+  border-color: var(--accent);
+}
+.stages button {
+  text-align: left;
+  color: var(--muted);
+  padding-left: 0;
+}
+.stages button:hover {
+  background: none;
+  color: var(--ink);
+}
+.stages button::before {
+  content: counter(stage);
+  margin-right: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.stages [aria-current] {
+  color: var(--accent);
+}
+.ends {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.ends > div {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 20px 22px 24px;
+  min-height: 250px;
+  min-width: 0;
+}
+.ends > div + div {
+  border-left: 1px solid var(--line);
+}
+.ends h3 {
+  font-size: 15px;
+  color: var(--muted);
+}
+.ends .now h3 {
+  color: var(--accent);
+}
+.ends p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.ends .words {
+  min-width: 0;
+  justify-self: start;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--soft);
+  padding: 8px 14px;
+  border-radius: 14px 14px 4px;
+}
+.wave {
+  height: 58px;
+  max-width: 100%;
+  justify-self: start;
+  fill: var(--accent);
+}
+.wave.plain {
+  fill: var(--teal);
+}
+.caption {
+  display: grid;
+  gap: 8px;
+  max-width: 76ch;
+  min-height: 7.4em;
+  align-content: start;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.featureHead.wide {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--s4) var(--s8);
+}
+.featureHead .lead {
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.path {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  background: var(--surface);
+}
+.path li {
+  counter-increment: step;
+  padding: var(--s4) var(--s5) var(--s5);
+}
+.path li + li {
+  border-left: 1px solid var(--line);
+}
+.path h3::before {
+  content: counter(step);
+  margin-right: 10px;
+  color: var(--accent);
+}
+.path p {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.path .plate {
+  margin-bottom: var(--s3);
+}
+.prose {
+  display: grid;
+  gap: var(--s5);
+}
+.band ul.open {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+.band ul.open li {
+  position: relative;
+  padding: 13px 0 13px 32px;
+  border-top: 1px solid var(--line);
+}
+.band ul.open li:first-child {
+  border: 0;
+}
+.band ul.open li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 20px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px dashed var(--edge);
+}
+.stage {
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  background: var(--surface);
+  overflow: hidden;
+}
+.stage > .plate {
+  padding: var(--s4) var(--s4) 0;
+}
+.stage .transit {
+  max-width: 960px;
+  margin: auto;
+}
+.stage .ends {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s4) var(--s6);
+  align-items: start;
+}
+.samples {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+.samples button {
+  font-weight: 500;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.samples [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--picked);
+}
+
+/* O que cada lado enxerga */
+.viewHost {
+  display: grid;
+  gap: var(--s5);
+}
+.viewHost .split {
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+}
+.viewHost .profile {
+  flex: 1 1 420px;
+  display: block;
+  padding: 0;
+  max-width: 620px;
+}
+.sight > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11.5em minmax(0, 1fr);
+  gap: 2px 20px;
+  padding: 11px 12px;
+  border-top: 1px solid var(--line);
+}
+.sight > div:first-child {
+  border-top-color: transparent;
+}
+.sight > .on {
+  background: var(--picked);
+  border-radius: var(--radius);
+  border-top-color: transparent;
+}
+.sight > .on + div {
+  border-top-color: transparent;
+}
+.sight dt button {
+  text-align: left;
+  min-height: 24px;
+  padding: 0;
+  font-weight: 650;
+}
+.sight dt button:hover {
+  background: none;
+  color: var(--accent);
+}
+/* A linha inteira responde ao toque. */
+.sight dt button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.sight dt span {
+  font-size: 15px;
+}
+.sight dd {
+  display: grid;
+  gap: 2px var(--s5);
+  grid-template-columns: 8.4em minmax(0, 1fr) minmax(0, 1fr);
+  color: var(--muted);
+  font-size: 15px;
+}
+.sight dd > span {
+  grid-column: 2 / -1;
+}
+.sight dd > small:first-of-type {
+  grid-column: 2;
+}
+.sight i {
+  font-style: normal;
+  font-weight: 650;
+  color: var(--ink);
+}
+.sight strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.sight strong::before {
+  content: "";
+  vertical-align: -1px;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--warn);
+}
+.sight .open::before {
+  background: var(--warn);
+}
+.sight .part::before {
+  background: linear-gradient(90deg, var(--warn) 50%, transparent 50%);
+}
+.sight .shut::before,
+.sight .none::before {
+  border-color: var(--ok);
+}
+.sight .none::before {
+  border-radius: 2px;
+}
+.sight .unknown::before {
+  border: 2px dashed var(--edge);
+}

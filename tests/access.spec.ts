@@ -50,10 +50,20 @@ for (const [theme, width] of [
     await page.selectOption("#study", "sessions");
     await collect("sessões");
     await page.click("[data-mode=concepts]");
-    await page.click("#compareSwap");
-    await expect(page.locator(".prints .verdict")).toContainText("não batem");
+    for (const summary of await page.locator("#concepts summary").all()) await summary.click();
     await collect("conceitos");
+    await page.click("[data-mode=explore]");
+    for (const id of ["trace", "sessionTrace", "relationTrace", "recordTrace"]) {
+      await page.click(`#${id}`);
+      await expect(page.locator(`#${id}[aria-pressed=true]`)).toBeEnabled({ timeout: 20000 });
+      await collect(id);
+    }
+    await page.click("[data-mode=simulate]");
+    await page.check("#swap input[value=swap]");
+    await expect(page.locator(".prints .verdict")).toContainText("não batem");
+    await collect("simulador");
     await page.click("[data-mode=evidence]");
+    for (const summary of await page.locator("#evidence summary").all()) await summary.click();
     await collect("evidências");
     await page.locator(".brand").click();
     await page.click("#begin");

@@ -116,6 +116,7 @@ test("should_exchange_when_verified_online_and_after_relogin", async ({
   await expect(a.locator("#proof")).toContainText("Assinatura e tag autenticada verificadas");
   await expect(a.locator("#proof")).toContainText("X-Wing");
   await expect(a.locator("#proof")).toContainText(/\d+ B · encapsulamento 1120 B/);
+  await a.locator("#proof").getByRole("tab", { name: "Estrutura" }).click();
   await a.locator("#proof summary").click();
   await expect(a.locator("#proof meter")).toHaveCount(6);
   await expect(a.locator("#proof")).toContainText("Tag AES-GCM · 16 B");

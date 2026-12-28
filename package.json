@@ -1,6 +1,6 @@
 {
   "name": "entrelace",
-  "version": "1.0.0-experimental.3",
+  "version": "1.0.0-experimental.4",
   "description": "Entrelace | Mensageiro experimental e laboratório HPKE",
   "scripts": {
     "build": "tsc && node build.mjs",
@@ -15,6 +15,7 @@
     "format": "biome format --write apps packages tests research build.mjs playwright.config.ts",
     "check": "npm run lint && npm run build && npm test && npm run e2e",
     "reproduce": "node research/reproduce.mjs",
+    "catalog": "node apps/catalog/serve.mjs",
     "client": "node apps/client/main.ts",
     "secrets": "node tests/secrets.mjs"
   },

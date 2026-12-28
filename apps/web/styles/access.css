@@ -1,0 +1,103 @@
+/* Formulários de acesso */
+.narrow {
+  width: min(100%, 440px);
+  margin: clamp(32px, 7vh, 72px) auto;
+  display: grid;
+  gap: 26px;
+}
+.narrow h2 + p {
+  margin-top: 8px;
+}
+.narrow .primary {
+  min-height: 50px;
+  justify-self: stretch;
+}
+.alternatives {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-inline: -14px;
+}
+.reveal {
+  position: relative;
+  display: block;
+}
+.reveal input {
+  padding-right: 92px;
+}
+.reveal button {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  min-height: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+#credentials dl {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+#credentials dd {
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.notes {
+  color: var(--muted);
+  font-size: 15px;
+  display: grid;
+  gap: 6px;
+}
+
+#auth {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 104px);
+  align-items: center;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+#auth .narrow {
+  margin-inline: 0;
+}
+#accessArt {
+  display: grid;
+  gap: var(--s4);
+}
+#accessArt > div {
+  min-height: 7.6em;
+}
+#accessArt h3 {
+  margin-bottom: 6px;
+}
+#accessArt p {
+  color: var(--muted);
+  font-size: 15px;
+}
+#accessArt .key,
+#accessArt .vault {
+  transition: opacity var(--slow);
+}
+#accessArt .drawing:not(.toServer) .key.up,
+#accessArt .drawing:not(.toVault) .key.down {
+  opacity: 0.25;
+}
+.key::before {
+  flex: none;
+}
+.ticket {
+  position: relative;
+  display: grid;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.ticket .secret {
+  padding: var(--s4) var(--s5);
+}
+.ticket .secret + .secret {
+  border-top: 2px dashed var(--line);
+}
+.ticket h3 {
+  font-size: 15px;
+}

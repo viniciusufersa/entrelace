@@ -17,7 +17,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/web/style.css"],
+      "includes": ["apps/web/styles/*.css"],
       "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
     }
   ],

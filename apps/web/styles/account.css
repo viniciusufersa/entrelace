@@ -1,0 +1,152 @@
+/* Conta */
+#settings {
+  max-width: 1080px;
+  margin: 40px auto;
+}
+.account {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 660px);
+  gap: 72px;
+  margin-top: 32px;
+}
+.rail {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  display: grid;
+}
+.rail a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 12px;
+  margin-left: -12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rail a:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 34px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 8px;
+}
+.group:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.group h3 {
+  font-size: 21px;
+}
+.group.risk h3 {
+  color: var(--warn);
+}
+.group h3 + p {
+  margin-top: -12px;
+}
+.group strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.stack > small {
+  margin-top: -14px;
+  padding-left: 32px;
+}
+.stack > small.flush {
+  padding-left: 0;
+  margin-top: -10px;
+}
+.stack details:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.stack details + details {
+  margin-top: -12px;
+}
+
+.rail svg {
+  --icon: 18;
+  width: 18px;
+  height: 18px;
+  margin-right: 11px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: calc(36 / var(--icon));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail [aria-current] {
+  color: var(--accent);
+  background: var(--picked);
+}
+#themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+#themes button {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2) var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+#themes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--picked);
+}
+/* Miniatura da conversa em cada tema. As cores são as dos próprios temas. */
+#themes i {
+  --bg: #f7f8fc;
+  --one: #dfe2ed;
+  --two: #4945ce;
+  position: relative;
+  display: block;
+  height: 72px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+#themes i::before,
+#themes i::after {
+  content: "";
+  position: absolute;
+  height: 15px;
+  border-radius: 8px;
+}
+#themes i::before {
+  left: 10%;
+  top: 14px;
+  width: 44%;
+  background: var(--one);
+}
+#themes i::after {
+  right: 10%;
+  top: 40px;
+  width: 36%;
+  background: var(--two);
+}
+#themes [data-theme="dark"] i {
+  --bg: #101223;
+  --one: #2c3047;
+  --two: #b8b6ff;
+}
+#themes [data-theme="system"] i {
+  background: linear-gradient(105deg, #f7f8fc 50%, #101223 50%);
+}

@@ -1,0 +1,240 @@
+/* Painéis */
+dialog {
+  margin: 0 0 0 auto;
+  width: min(100%, 480px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 28px 30px 32px;
+}
+dialog[open] {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+dialog:focus-visible {
+  outline: none;
+}
+dialog::backdrop {
+  background: #10153066;
+}
+dialog h2 {
+  font-size: 25px;
+  padding-right: 48px;
+  overflow-wrap: anywhere;
+}
+dialog h3 {
+  font-size: 16px;
+  margin-top: 10px;
+}
+dialog p:empty {
+  display: none;
+}
+dialog > .icon {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+}
+#warning {
+  color: var(--ink);
+}
+#trust {
+  margin-top: 8px;
+}
+dialog details {
+  margin-top: 6px;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 48px;
+}
+.profile .avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 19px;
+}
+.profile .avatar svg {
+  width: 30px;
+  height: 30px;
+}
+.profile > div {
+  min-width: 0;
+}
+.profile h2 {
+  padding: 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 9px 16px;
+  font-size: 15px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.facts dt {
+  font-weight: 500;
+  color: var(--muted);
+}
+.manage {
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 18px;
+}
+.manage h3 {
+  margin: 0;
+}
+.manage.risk h3 {
+  color: var(--warn);
+}
+.deed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+.deed p {
+  font-size: 14px;
+}
+.deed button {
+  font-size: 14px;
+  padding-inline: 14px;
+}
+dialog.card {
+  margin: auto;
+  width: min(calc(100% - 28px), 460px);
+  height: fit-content;
+  max-height: calc(100dvh - 28px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--raise);
+  padding: 26px;
+  gap: 16px;
+}
+dialog.card h2 {
+  font-size: 22px;
+  padding: 0;
+}
+dialog.card .row {
+  margin-top: 6px;
+}
+dialog.card h3 {
+  margin: 0 0 8px;
+}
+#reporting {
+  width: min(calc(100% - 28px), 560px);
+}
+#excerpts {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+#excerpts legend {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0;
+}
+#excerpts > div {
+  max-height: 176px;
+  overflow: auto;
+  padding: 3px;
+}
+#excerpts .check span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#proof {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--muted);
+}
+#proof h3 {
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 22px;
+}
+#proof h3:first-child {
+  border: 0;
+  padding: 0;
+  margin-top: 8px;
+}
+#proof strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  margin-top: 14px;
+}
+#proof label {
+  font-size: 13px;
+  margin-top: 8px;
+}
+#proof meter {
+  width: 100%;
+  height: 10px;
+}
+#proof meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+
+/* Inspetor */
+#inspector {
+  width: min(100%, 540px);
+}
+.proofTabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.proofTabs button {
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.proofTabs [aria-selected="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.whereabouts {
+  margin: 0;
+  width: 100%;
+}
+.whereabouts figcaption {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  text-align: center;
+}
+#proof .anatomy + * {
+  margin-top: var(--s5);
+}
+#proof .panel > .quiet {
+  margin: var(--s4) 0 0 -14px;
+}
+#proof .strip button {
+  min-width: 84px;
+  padding-inline: var(--s2);
+  font-size: 13px;
+}
+/* Quatro grupos por linha, como se lê em voz alta. */
+dialog .print,
+.prints .print,
+.group .print {
+  max-width: 21ch;
+  font-size: 15px;
+  line-height: 1.9;
+}
+#verify .secret {
+  align-content: start;
+}

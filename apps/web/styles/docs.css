@@ -1,0 +1,87 @@
+.docsHead {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--s4) var(--s8);
+  padding: clamp(36px, 6vh, 64px) 0 var(--s6);
+}
+.docsHead .lead {
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+}
+.index {
+  display: flex;
+  gap: 2px var(--s2);
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.index a {
+  padding-inline: 12px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.index a:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+.index [aria-current] {
+  color: var(--accent);
+  background: var(--picked);
+}
+#docs > .index {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 0;
+  margin-left: -12px;
+  background: var(--base);
+}
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s6) var(--s8);
+  align-items: center;
+  padding: clamp(36px, 5vw, 64px) 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 48px;
+}
+.chapter:nth-child(even) .frame {
+  order: -1;
+}
+.chapter > div:first-child {
+  display: grid;
+  gap: var(--s4);
+}
+.chapter h3 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+}
+.chapter h3 small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--teal);
+}
+.chapter p,
+.sources p {
+  color: var(--muted);
+}
+.sources {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s6) 0 var(--s8);
+  border-top: 1px solid var(--line);
+}
+.commands {
+  display: grid;
+  gap: 2px;
+}
+.commands code {
+  border-radius: 3px;
+  padding-block: 7px;
+}
