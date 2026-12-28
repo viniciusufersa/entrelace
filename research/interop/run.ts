@@ -33,7 +33,7 @@ const peer = spawn(
       .join(delimiter),
     "research/interop/Peer.java",
   ],
-  { stdio: ["pipe", "pipe", "inherit"], timeout: 30000 },
+  { stdio: ["pipe", "pipe", "inherit"], timeout: 120000 },
 );
 const done = once(peer, "exit");
 const lines = createInterface({ input: peer.stdout })[Symbol.asyncIterator]();

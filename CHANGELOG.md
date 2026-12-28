@@ -2,6 +2,12 @@
 
 Todas as versões são experimentais e locais.
 
+## 1.0.0-experimental.5
+
+- Coordenação da limpeza do cofre com o encerramento remoto e avisos de falha
+- Consentimento vinculado ao interlocutor e à direção, monitor de continuidade e isolamento do relay
+- Repetição dos ensaios de interoperabilidade, observação de metadados e carga
+
 ## 1.0.0-experimental.4
 
 - Página inicial, Crypto Lab, Metodologia e acesso refeitos com uma biblioteca própria de desenhos isométricos
