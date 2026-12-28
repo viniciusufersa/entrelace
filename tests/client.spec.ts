@@ -53,7 +53,15 @@ test("should_run_when_client_is_verified_apart_from_the_data_server", async ({ p
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(e.message));
   expect((await fetch(server)).ok).toBe(false);
+  for (const url of [baseURL, server]) {
+    const response = await fetch(url);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("permissions-policy")).toContain("camera=(), microphone=()");
+  }
   await page.goto("/");
+  expect(
+    await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+  ).toBe(0);
   const password = randomBytes(12).toString("hex"),
     phrase = randomBytes(12).toString("hex");
   const enter = async () => {
@@ -124,6 +132,15 @@ test("should_refuse_when_standalone_provenance_or_revision_changes", () => {
   const result = run(altered);
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("proveniência inválida");
+});
+test("should_refuse_when_upstream_transport_is_plaintext_outside_loopback", () => {
+  const result = spawnSync(process.execPath, ["apps/client/main.ts", temp, pin], {
+    env: { ...process.env, SERVER: "http://invalid.example", CLIENT_PORT: "4299" },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Servidor remoto exige HTTPS");
 });
 test("should_end_the_request_when_the_data_server_stops_mid_response", async () => {
   // Servidor sintético que promete mais do que envia e corta a conexão.

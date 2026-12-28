@@ -95,6 +95,15 @@ test("should_isolate_when_users_exchange_restart_replay_and_revoke", async (t) =
     (await (await post("login", { name: access[name], password })).json()).token;
   const alice = await login("alice"),
     bob = await login("bruno");
+  const sample = await seal(a, b.device, "controle");
+  for (const extra of [
+    { members: [b.device.name, "cai"] },
+    { attachment: { size: 1 } },
+    { deviceId: "outro" },
+  ])
+    assert.equal((await post("send", { ...sample, ...extra }, alice)).status, 400);
+  assert.equal((await post("send", { ...sample, body: "A".repeat(12001) }, alice)).status, 413);
+  assert.deepEqual((await (await post("inbox", {}, bob)).json()).messages, []);
   async function connect(key: string) {
     const ws = new WebSocket("ws://127.0.0.1:4287/events", { origin });
     await once(ws, "open");
@@ -209,7 +218,20 @@ test("should_isolate_when_users_exchange_restart_replay_and_revoke", async (t) =
   assert.equal(await open(b, a.device, res.messages[0]), text);
   assert.equal((await post("ack", { id: e.id }, renewed)).status, 200);
   assert.equal((await post("send", e, await login("alice"))).status, 409);
-  assert.equal((await post("revoke", { password }, renewed)).status, 200);
+  const replacements = await Promise.all([login("bruno"), login("bruno")]);
+  assert(replacements.every(Boolean));
+  const status = await Promise.all(
+    replacements.map(async (key) => (await post("inbox", {}, key)).status),
+  );
+  assert.deepEqual([...status].sort(), [200, 401]);
+  assert.equal((await post("revoke", { password }, renewed)).status, 401);
+  const active = replacements[status.indexOf(200)];
+  const revocations = await Promise.all([
+    post("revoke", { password }, active),
+    post("revoke", { password }, active),
+  ]);
+  assert.deepEqual(revocations.map((r) => r.status).sort(), [200, 401]);
+  assert.equal((await post("inbox", {}, active)).status, 401);
   assert.equal((await post("inbox", {}, renewed)).status, 401);
   assert.equal((await post("login", { name: access.bruno, password })).status, 401);
   const device = (await generate(b.device.name)).device;
