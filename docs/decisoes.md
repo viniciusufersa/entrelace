@@ -94,3 +94,6 @@ Uma biblioteca para terceiros dependeria de formatos estáveis, vetores publicad
 | Denúncia com prévia exata e nada marcado | A pessoa vê o que o operador vai ler antes de enviar |
 | Confirmação própria no lugar da janela do navegador | Permite explicar o alcance de cada ação e deixar o foco em Cancelar quando não há volta |
 | Demonstração com cifra real, feita na página | Evita números inventados. O transporte aparece como ilustração |
+| Desenhos em SVG próprio, sem biblioteca | Nenhuma dependência nova, a política de conteúdo continua sem exceções e cada peça vira texto acessível |
+| Listas de opção nativas com estilo próprio | Teclado e leitor de tela vêm do navegador. Onde ele não aceita o estilo, aparece a lista do sistema |
+| Seleção marcada por forma e cor | Uma linha, um ponto ou um contorno acompanham sempre a cor |

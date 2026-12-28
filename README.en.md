@@ -75,6 +75,7 @@ The browser encrypts, signs and keeps the keys. The server authorizes and delive
 | Folder | Contents |
 |---|---|
 | `apps/web` | Interface |
+| `apps/catalog` | Local component catalog, run with `npm run catalog` |
 | `apps/server` | Accounts, queue and mailboxes |
 | `apps/client` | Launcher that verifies the signed client |
 | `apps/lab` | Measurements and MLS sessions |

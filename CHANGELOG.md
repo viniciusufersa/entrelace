@@ -2,6 +2,16 @@
 
 Todas as versões são experimentais e locais.
 
+## 1.0.0-experimental.4
+
+- Página inicial, Crypto Lab, Metodologia e acesso refeitos com uma biblioteca própria de desenhos isométricos
+- Protocolos em quatro diagramas que acompanham a etapa, e anatomia do envelope byte a byte
+- Simulador reúne cópia do aparelho, troca de chave, visibilidade e ensaios locais
+- Gráfico de tempos mostra a amostra medida mais próxima do ponteiro e destaca gráfico, tabela e leitura juntos
+- Inspetor de mensagens em três abas: resumo, estrutura e evidências
+- Controles, seleção, ícones e superfícies definidos em um só lugar, com catálogo local em `npm run catalog`
+- Criptografia, formatos, servidor e armazenamento não mudaram
+
 ## 1.0.0-experimental.3
 
 - Mensageiro com rascunho por conversa, texto selecionável, aviso de novas mensagens e erros junto ao campo

@@ -30,7 +30,8 @@ O worker do laboratório nunca recebe o cofre. `packages/crypto.ts` não importa
 | `packages/schema.ts` | Contratos Zod nas fronteiras |
 | `apps/server` | Autorização, fila, canal MLS, caixas, limites, denúncias. Escuta só em 127.0.0.1 |
 | `apps/client` | Confere a versão assinada, serve o cliente e repassa dados |
-| `apps/web` | Interface com `textContent`, sem HTML dinâmico. `story.ts` e `concepts.ts` têm as demonstrações, `ask.ts` as confirmações |
+| `apps/web` | Interface com `textContent`, sem HTML dinâmico. `ui` tem os controles, `drawing` os desenhos e `views` as telas. As duas primeiras não alcançam rede, chaves nem armazenamento, o que é conferido em `tests/boundaries.test.ts` |
+| `apps/catalog` | Catálogo local dos componentes, fora do pacote distribuído |
 | `apps/lab` | Medições e sessões sintéticas em worker, sem acesso ao cofre |
 | `research` | Bancadas, modelos formais, interoperabilidade, assinatura de versões. `results` guarda séries, `evidencias` guarda saídas de ensaios |
 

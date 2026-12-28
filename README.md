@@ -73,6 +73,7 @@ O navegador cifra, assina e guarda as chaves. O servidor autoriza e entrega enve
 | Pasta | Conteúdo |
 |---|---|
 | `apps/web` | Interface |
+| `apps/catalog` | Catálogo local dos componentes, com `npm run catalog` |
 | `apps/server` | Contas, fila e caixas |
 | `apps/client` | Iniciador que confere o cliente assinado |
 | `apps/lab` | Medições e sessões MLS |
