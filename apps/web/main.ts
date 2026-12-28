@@ -81,7 +81,10 @@ function queue(action: () => Promise<void>, report: (text: string) => void = war
   return tasks;
 }
 function page(id: string) {
-  if (id !== "chat") hideInvite();
+  if (id !== "chat") {
+    hideInvite();
+    hideOffer();
+  }
   if (!get("backup").hidden && id !== "backup" && get("backupCode").textContent) return;
   warn();
   for (const section of document.querySelectorAll("main>section"))
@@ -188,6 +191,7 @@ function auth(next: string, lead = leads[next]) {
   get("reset").hidden = recover;
   get("recovery").hidden = !recover;
   form("access").reset();
+  phraseInput.setCustomValidity("");
   for (const field of form("access").querySelectorAll("input")) complain(field, "");
   get("aliasField").hidden = !creating;
   accessInput.readOnly = creating;
@@ -219,6 +223,7 @@ function complain(field: HTMLInputElement, text: string) {
     field.removeAttribute("aria-invalid");
   }
   if (described.length) field.setAttribute("aria-describedby", described.join(" "));
+  else field.removeAttribute("aria-describedby");
 }
 function review(field: HTMLInputElement) {
   const v = field.validity;
@@ -885,7 +890,7 @@ submit("offer", async ({ alias }) => {
   hideOffer();
   const code = await privately.offer(pseudonym.parse(alias));
   form("offer").reset();
-  if (!get<HTMLDetailsElement>("independent").open) return;
+  if (get("chat").hidden || !get<HTMLDetailsElement>("independent").open) return;
   get("offerCode").textContent = code;
   get("offerResult").hidden = false;
 });

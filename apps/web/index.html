@@ -842,13 +842,14 @@
               <div class="stack">
                 <details>
                   <summary>Revogar este dispositivo</summary>
-                  <p>
+                  <p id="revokeHint">
                     Apaga o cofre local e a fila desta conta. Para voltar, use o código de
                     recuperação.
                   </p>
                   <form id="revoke">
                     <label
                       >Confirme sua senha<input
+                        aria-describedby="revokeHint"
                         type="password"
                         autocomplete="current-password"
                         required
@@ -859,7 +860,7 @@
                 </details>
                 <details>
                   <summary>Excluir conta</summary>
-                  <p>
+                  <p id="eraseHint">
                     Remove do servidor perfil, chaves públicas, relações, fila, sessões e registro
                     de identidade, além do cofre deste navegador. Restam resumos com chave que
                     impedem o reuso dos identificadores. Cópias dos contatos não são alcançadas.
@@ -867,6 +868,7 @@
                   <form id="erase">
                     <label
                       >Confirme sua senha<input
+                        aria-describedby="eraseHint"
                         type="password"
                         autocomplete="current-password"
                         required

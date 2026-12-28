@@ -68,6 +68,10 @@ test("should_talk_without_server_relation_when_using_an_independent_invitation",
   await shot(a, "offer.png");
   expect(await fits(a)).toBe(true);
   const invite = await a.innerText("#offerCode");
+  await a.click("#login");
+  await expect(a.locator("#offerCode")).toBeEmpty();
+  await a.click('nav [data-page="chat"]');
+  await expect(a.locator("#offerResult")).toBeHidden();
   await b.click("#add");
   await b.click("#independent summary");
   await b.fill("#join [name=code]", `${invite.slice(0, -4)}AAAA`);
