@@ -87,3 +87,17 @@ O ensaio de metadados encontrou cinco tamanhos distintos no v1 e um no v3 para c
 | Rede de anonimato | Entradas e saídas observam partes distintas do percurso | Exige operador e avaliação próprios. Correlação global permanece possível |
 
 Na [medição local](../research/evidencias/lote-a/transporte.json), o intermediário HTTP elevou a mediana de 1,01 para 1,74 ms em 100 pedidos por topologia. Após desligá-lo, a rota direta continuou respondendo. Os tempos variam por execução. A aprovação dos testes não comprova segurança criptográfica integral. As issues que exigem revisão, testemunhas ou operação independente permanecem abertas.
+
+## Saturação e recuperação
+
+O [ensaio de resiliência](../tests/limits-resilience.test.ts) alimenta os mapas locais em um processo isolado, com avanço controlado do relógio. Durante a alimentação, novas entradas são recusadas mesmo após a passagem do prazo original. Entradas mantidas continuam sujeitas às cotas. Uma autenticação correta com entrada prévia no mapa de falhas pode prosseguir e liberar a entrada. Uma autenticação correta sem entrada prévia recebe 429 quando o mapa está cheio. Uma sessão já aberta continua atendida enquanto sua origem possui entrada e cota disponível. Uma nova origem pode ser recusada pelo mapa geral.
+
+Após cessar a alimentação e executar a limpeza depois da expiração, o acesso volta a ser admitido. A cota diária não é reiniciada pela limpeza antecipadamente. O [teste de trabalho](../tests/limits.test.ts) cobre repetição e expiração de desafios. A saturação integral do mapa de desafios não foi gerada neste ensaio.
+
+Permanece possível negar serviço a novas entradas mantendo as existentes ativas. Expulsar entradas antes do prazo reiniciaria cotas ou permitiria repetição de desafios. Limites por processo e a limpeza periódica não garantem disponibilidade sob ataque sustentado. A mitigação operacional depende de controle de admissão e capacidade compartilhados. A issue #19 permanece aberta.
+
+## Aviso do CI
+
+Os SHAs atuais de `actions/checkout` e `actions/setup-node` declaram Node 20. O CI executou com Node 24 por transição do executor e emitiu aviso sem falhar. A versão 24.14.1 instalada para o projeto é uma configuração distinta do runtime das Actions.
+
+Na manutenção das Actions, atualizar ambos os SHAs para revisões oficiais que declarem `node24`, conferir as alterações e repetir o CI, preservando a fixação por SHA. As revisões permanecem inalteradas nesta verificação. Consulte o [aviso do GitHub](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/) e os manifestos das revisões de [checkout](https://github.com/actions/checkout/blob/11d5960a326750d5838078e36cf38b85af677262/action.yml) e [setup-node](https://github.com/actions/setup-node/blob/49933ea5288caeca8642d1e84afbd3f7d6820020/action.yml).

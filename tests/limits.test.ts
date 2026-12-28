@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { maxTracked, paused, record, sweep, take } from "../apps/server/limits.ts";
+import {
+  challenge,
+  maxTracked,
+  paused,
+  record,
+  redeem,
+  sweep,
+  take,
+} from "../apps/server/limits.ts";
+import { solve } from "../packages/work.ts";
 
 test("should_preserve_daily_limit_when_sweeping_after_one_hour", (t) => {
   const hour = 3600000;
@@ -38,4 +47,16 @@ test("should_bound_tracking_when_distinct_keys_exhaust_capacity", (t) => {
   assert(take("overflow", 2));
   assert(!paused("new", "local"));
   assert(record("new", "local", false));
+});
+
+test("should_reject_replayed_and_expired_work_when_tracking_is_swept", async (t) => {
+  let now = Date.now() + 20 * 86400000;
+  t.mock.method(Date, "now", () => now);
+  const proof = await solve(challenge());
+  assert(redeem(proof));
+  assert(!redeem(proof));
+  now += 11 * 60000;
+  sweep();
+  assert(!redeem(proof));
+  assert(redeem(await solve(challenge())));
 });
