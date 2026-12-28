@@ -178,6 +178,8 @@ for (const [theme, width] of [
     await a.click("#login");
     for (const summary of await a.locator("#settings summary").all()) await summary.click();
     await collect(a, "conta");
+    await expect(a.locator("#erase input")).toHaveAccessibleDescription(/Cópias dos contatos/);
+    await expect(a.locator("#revoke input")).toHaveAccessibleDescription(/código de recuperação/);
     // Recarregar encerra a sessão. O cofre exige a frase de novo.
     await a.reload();
     await expect(a.locator("#begin")).toBeVisible();
@@ -206,5 +208,14 @@ test("should_explain_when_access_fields_are_invalid", async ({ page }) => {
   await page.click("#switch");
   await expect(page.locator("#accountPassword")).toHaveAttribute("type", "password");
   await expect(page.locator("#vaultPhraseError")).toHaveCount(0);
+  expect(
+    await page.locator("#vaultPhrase").evaluate((el: HTMLInputElement) => el.validity.customError),
+  ).toBe(false);
+  await page.locator("#reset").press("Enter");
+  await expect(page.locator("#recoveryInput")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#recoveryInput")).toHaveAccessibleDescription(
+    /Vale uma vez.*Preencha este campo/,
+  );
   expect(posts).toEqual([]);
 });
