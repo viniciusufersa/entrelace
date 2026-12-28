@@ -1,0 +1,55 @@
+{
+  "commit": "c9a0a234eece617505a811d2c8c5571d13d42b9b",
+  "node": "v24.14.1",
+  "npm": "11.11.0",
+  "inputs": {
+    "package-lock.json": "b7c680399c30013aa6bf142bffd9adb666b0acec620df7854b649de342320bed",
+    "apps/lab/mls/package-lock.json": "5b42818674d644ce528e3f08c076f064d64dd7abd772b02e61cb871ce9c75111",
+    "tests/relay-vector.json": "20e4b8f3821ed02ca9ff533930965b3c03ec1f11e59e9e11f2a1902cabbdce5c",
+    "tests/mlswg.json": "e0088bcc3cf5539b70b9703d0bba5e6f53be4268512d87b6f438a79b2aa36ba2",
+    "tests/mls-wire.json": "124fafce67d138e9e245e29930af8a9d3d7d74c140cf4c29972d3a98eb26e636",
+    "research/interop/check.ps1": "89e999a4b849afd0077adcc77bcdcf6207d9798863c08089f4476386036cd0b4",
+    "research/formal/Continuity.cfg": "ad0a215588d38c01680fa4a5afe9bec5c7db04e00fe2983546f68b5362d870e7",
+    "research/formal/Continuity.tla": "afa15f958b5b2dcf5c31a8674f82734549687dbe5d2fa7676cb821da9224a112",
+    "research/formal/Outbox.cfg": "b864909e57aa8c9872f26a1411e350c685ece157a83c76fad2ab681e0c0b7511",
+    "research/formal/Outbox.tla": "9dfabf00a987ea9a81cde2391ebc8183551fdcadc0287b7bef8100ac9bfc60f6",
+    "research/formal/Witness.cfg": "b82898d331c200eb2bb4072eb7bf7165eb576ea2b459982d548a0f53776398d1",
+    "research/formal/Witness.tla": "1f72dbc69030a7decc2119272103628d50d6d1205789a30b7a65100b27a223fe",
+    "research/formal/envelope.pv": "c985e88b53bda5a76caac72f32819ff59d3ec72fe5249aa36806989fb92c45d8",
+    "research/formal/relation.pv": "fb81a3a5163e5cca0a042fb7979530181e11886f05f2f0fa7095bd18b92d4e7c",
+    "research/formal/relation.sh": "9cd92125802b849f596cb81199e0d8835fda18a431cb95fefed381b76745822b"
+  },
+  "build": {
+    "dist/font-license.txt": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+    "dist/index.html": "9741aebba62e26a560002640e424e7787035305363d71c204f9e6f08436af2f4",
+    "dist/licenses.txt": "d53365c174e3a183090fd22b15cd208dfb30b2e3bfbac0a0ee47498a08bc7157",
+    "dist/main.js": "cade147973858cfc2f003d1612144c1cf5d6794fd860092c04777fc9f8c055fe",
+    "dist/manrope.woff2": "8f0d4877beac82c6ff9ebc3ea7192e5e711aec7dd6dce36fb82f1461544c4a46",
+    "dist/sessions-worker.js": "a2b797a8b5dac936010a709ad3f9883fe0cd43098693d27b17e225a32e28856d",
+    "dist/style.css": "4cd8a503f3d542b12ba590d7d9d7d5021b9d1b4e4adc818d14145fc191c2b0c7",
+    "dist/worker.js": "7711ffd9c819854c3a49dac90887b8cde450a3ef485755e5ecda545d20023b73"
+  },
+  "tests": {
+    "tests/crypto.test.ts": "6453749b8b64d480f3dd8933154cd6aaaf57898b5e02f05ecf6ae127d448847f",
+    "tests/profile.test.ts": "a5ccbff55900a8a8e8e9b6305f1f3510cc568e243853642a8ddc68d8f23a5bab",
+    "tests/relay.test.ts": "a224958642a0a20327bf937ef29862b5551c37b275b0c5ee6c78b7dbd0b06d2c",
+    "tests/participant.test.ts": "9aa331d8eca823b8f7239d66542aac9a434b8108e35bd48afd9e9adf8ad05843",
+    "tests/sessions.test.ts": "bb07d8e91c4e37da2a76ee9458948c38173b5fc4c2e82180abc2d0929f1ae079",
+    "tests/relations.test.ts": "776c27bdf9b4d481d2047af69ff2918b4007a07f13d0ad671bd978470057bdcc",
+    "tests/consent-chain.test.ts": "eba5f4635a08ef29fe027adb28970395f4b9090d39f1dac19d8fc538807afe36",
+    "tests/transparency.test.ts": "f4eb8756fde7a264f5093bc8af91724d3343fee4bd12cea5a133182a4e849b6e",
+    "tests/witness.test.ts": "b2be3433c7749c053c6a091c8ebdb91c3f9bcb8666997931dc4d0eb1180369eb",
+    "tests/server.test.ts": "73d274cb58ead60fef17de183de4b82ffec92b2b8ba43c41c1aef9ec7572f3c9",
+    "tests/limits-resilience.test.ts": "d4517ac294a31d6fac78f0e4afb7231ffde2cbacbe139136f78951cc8d8b63a0",
+    "tests/backup.test.ts": "e92414b91d010183021457c71eab561861a60ff3423408a6039adbfca4e5140c",
+    "tests/monitor.test.ts": "1eaa0c318969a43e48a4280f18808d5f5a68e839d72f835587f6d4f937fada46"
+  },
+  "totals": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

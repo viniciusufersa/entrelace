@@ -1,6 +1,6 @@
 # Roteiro para revisão independente
 
-Nenhuma revisão externa foi realizada. Este roteiro reduz o tempo de quem for avaliar.
+Nenhuma revisão externa foi realizada. Consulte o [dossiê de avaliação](validacao-independente.md) para o escopo fixado, recibos, regras de engajamento e decisão operacional.
 
 ## Por onde começar
 
