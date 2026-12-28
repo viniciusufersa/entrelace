@@ -69,6 +69,12 @@ async function observe() {
     const current = session.parse({ sid: row.sid, seq: row.seq, closed: row.status === "true" });
     const old = previous?.session;
     if (
+      previous &&
+      !current.closed &&
+      accounts.some((point, i) => point.root !== previous.accounts[i].root)
+    )
+      throw Error("Identidade alterada sem encerramento.");
+    if (
       old &&
       (old.sid !== current.sid ||
         current.seq < old.seq ||

@@ -537,6 +537,13 @@ async function clearDevice(action: "revoke" | "erase", password: string) {
     }
   } finally {
     clearing = false;
+    if (!confirmed && deferredLock) {
+      try {
+        sessionStorage.setItem("cleanupUnknown", "1");
+      } catch {
+        alert("Sem confirmação remota. O cofre local foi mantido.");
+      }
+    }
     if (confirmed || deferredLock) lock();
   }
 }
@@ -2183,7 +2190,10 @@ setInterval(() => {
   }
 }, 5000);
 try {
-  if (sessionStorage.getItem("cleanupFailed")) {
+  if (sessionStorage.getItem("cleanupUnknown")) {
+    sessionStorage.removeItem("cleanupUnknown");
+    warn("Sem confirmação remota. O cofre local foi mantido.");
+  } else if (sessionStorage.getItem("cleanupFailed")) {
     sessionStorage.removeItem("cleanupFailed");
     warn("A operação remota foi concluída, mas o cofre local pode permanecer neste navegador.");
   } else if (sessionStorage.getItem("ended")) {

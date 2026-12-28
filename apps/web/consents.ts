@@ -48,6 +48,8 @@ export function consents(box: Box) {
   // O pedido precisa ser assinado pela identidade exibida e citar um convite ou usuário deste cofre.
   async function genuine(person: Person, device: Identity) {
     return (
+      person.peer === device.name &&
+      !blocked(device.name) &&
       !!person.request &&
       person.request.id === person.id &&
       !!state.targets?.includes(person.request.target) &&
@@ -61,16 +63,26 @@ export function consents(box: Box) {
   }
   async function valid(person: Person, device: Identity) {
     const { request: r, accept: a } = person;
-    if (!r || !a || r.id !== person.id || person.status !== "accepted") return false;
+    if (
+      !r ||
+      !a ||
+      r.id !== person.id ||
+      person.status !== "accepted" ||
+      person.peer !== device.name
+    )
+      return false;
     if (person.outgoing)
       return !!state.requests?.some((x) => x.id === r.id) && validAccept(r, a, own, device);
     return !!state.targets?.includes(r.target) && validAccept(r, a, device, own);
   }
   async function keep(person: Person, device: Identity) {
+    if (person.peer !== device.name || blocked(device.name) || person.status !== "accepted")
+      return false;
     const current = stored(device.name);
     const pin = await fingerprint(device);
-    if (current?.id === person.id && current.pin === pin) return true;
-    if (blocked(device.name) || !(await valid(person, device))) return false;
+    if (current?.id === person.id)
+      return current.pin === pin && current.outgoing === person.outgoing;
+    if (!(await valid(person, device))) return false;
     if (!person.request || !person.accept) return false;
     state.consents = (state.consents ?? [])
       .filter((c) => c.peer !== device.name)
@@ -87,7 +99,10 @@ export function consents(box: Box) {
     return true;
   }
   const authorized = (person: Person | undefined) =>
-    person?.status === "accepted" && !blocked(person.peer) && stored(person.peer)?.id === person.id;
+    person?.status === "accepted" &&
+    !blocked(person.peer) &&
+    stored(person.peer)?.id === person.id &&
+    stored(person.peer)?.outgoing === person.outgoing;
   async function block(peer: string) {
     state.blocked = [...new Set([...(state.blocked ?? []), peer])];
     state.consents = state.consents?.filter((c) => c.peer !== peer);

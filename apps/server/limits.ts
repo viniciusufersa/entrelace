@@ -1,12 +1,12 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { enough } from "../../packages/work.ts";
 const minute = 60000;
-type Bucket = { left: number; at: number; max: number };
+type Bucket = { left: number; at: number; period: number };
 const buckets = new Map<string, Bucket>();
 // Reposição contínua. Evita rajadas dobradas na virada de uma janela fixa.
 export function take(key: string, max: number, period = minute) {
   const now = Date.now();
-  const b = buckets.get(key) ?? { left: max, at: now, max };
+  const b = buckets.get(key) ?? { left: max, at: now, period };
   b.left = Math.min(max, b.left + ((now - b.at) * max) / period);
   b.at = now;
   buckets.set(key, b);
@@ -60,7 +60,7 @@ export function redeem(proof: { challenge: string; nonce: number }) {
 }
 export function sweep() {
   const now = Date.now();
-  for (const [key, b] of buckets) if (now - b.at > 60 * minute) buckets.delete(key);
+  for (const [key, b] of buckets) if (now - b.at >= b.period) buckets.delete(key);
   for (const [key, f] of failures) if (f.until <= now) failures.delete(key);
   for (const [key, until] of spent) if (until <= now) spent.delete(key);
 }

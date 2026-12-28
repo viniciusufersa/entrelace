@@ -2,6 +2,40 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generate, seal } from "../packages/crypto.ts";
 import type { Frame } from "../packages/channel.ts";
+import { sessions } from "../apps/web/channels.ts";
+test("should_ignore_remote_offer_when_local_consent_is_missing", async () => {
+  const own = await generate("ana"),
+    peer = (await generate("bia")).device;
+  let writes = 0;
+  const state = { keys: own, contacts: [peer], messages: [], seen: [], history: true };
+  const box = {
+    state,
+    save: async () => {
+      writes++;
+    },
+    interrupted: false,
+    erase: async () => undefined,
+  };
+  const view = {
+    peer: peer.name,
+    owner: peer.name,
+    sid: crypto.randomUUID(),
+    seq: 1,
+    received: 0,
+    incoming: [],
+    closed: false,
+  };
+  const client = sessions(
+    box,
+    async () => [view],
+    async () => true,
+    () => false,
+    () => {},
+  );
+  await client.sync(() => false);
+  assert.equal(writes, 0);
+  assert.equal(client.local(peer.name), undefined);
+});
 
 test("should_order_when_commit_and_send_compete_for_one_position", async () => {
   process.env.DB_PATH = ":memory:";

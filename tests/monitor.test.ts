@@ -65,6 +65,12 @@ test("should_detect_divergence_when_external_reference_survives_restart", async 
   const record = run(revoked, first, pin);
   assert.equal(record.status, 0, record.stderr);
   assert.equal(JSON.parse(readFileSync(revoked, "utf8")).accounts[0].size, 2);
+  const restored = new DatabaseSync(path);
+  restored
+    .prepare("UPDATE channel SET record=?")
+    .run(JSON.stringify({ sid: ticket.sid, seq: 4, closed: false }));
+  restored.close();
+  assert.equal(run(join(dir, "changed"), first, pin).status, 1);
   assert.equal(run(join(dir, "coordinated"), second, next.stdout.trim(), backup).status, 0);
   assert.equal(run(join(dir, "restore"), revoked, record.stdout.trim(), backup).status, 1);
 });

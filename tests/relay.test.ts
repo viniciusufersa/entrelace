@@ -113,6 +113,7 @@ test("should_isolate_capabilities_when_boxes_have_no_account", async (t) => {
   const mine = inbox();
   const create = { op: "create", ...mine, bundle: a.party, work: await work() };
   assert.equal((await relay(create, { Authorization: "Bearer x" })).status, 400);
+  assert.equal((await relay(create, { Cookie: "session=synthetic" })).status, 400);
   assert.equal((await relay(create)).status, 200);
   assert.equal((await relay(create)).status, 403);
   assert.equal((await relay({ ...create, work: await work() })).status, 200);

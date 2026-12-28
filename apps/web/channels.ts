@@ -131,7 +131,7 @@ export function sessions(
     const views = await list();
     for (const p of state.contacts) {
       const v = views.find((x) => x.peer === p.name);
-      if (!v && !consented(p.name)) continue;
+      if (!consented(p.name) && !v?.closed) continue;
       if (v || local(p.name)) await reconcile(p, v);
     }
   }
