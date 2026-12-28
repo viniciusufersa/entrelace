@@ -28,7 +28,7 @@ O servidor implementado não registra essas informações. Um operador malicioso
 
 ## Caixas
 
-Cada caixa tem três valores aleatórios de 256 bits: endereço, capacidade de leitura e capacidade de escrita. O servidor guarda apenas SHA-256 dos três, o dia do último uso e uma sequência por caixa. A rota `/relay` recusa qualquer pedido com cabeçalho Authorization, para que um cliente defeituoso não ligue a caixa a uma sessão. Caixa inexistente e capacidade errada têm a mesma resposta. A criação exige prova de trabalho. Limites de 100 mensagens por caixa, 60 envios por minuto por caixa, 7 dias por mensagem e 30 dias sem leitura por caixa.
+Cada caixa tem três valores aleatórios de 256 bits: endereço, capacidade de leitura e capacidade de escrita. O servidor guarda apenas SHA-256 dos três, o dia do último uso e uma sequência por caixa. A rota `/relay` recusa qualquer pedido com os cabeçalhos Authorization ou Cookie, para que um cliente defeituoso não ligue a caixa a uma sessão. Caixa inexistente e capacidade errada têm a mesma resposta. A criação exige prova de trabalho. Limites de 100 mensagens por caixa, 60 envios por minuto por caixa, 7 dias por mensagem e 30 dias sem leitura por caixa.
 
 ## Envelope v3
 

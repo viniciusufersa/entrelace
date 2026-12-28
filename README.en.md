@@ -105,6 +105,15 @@ The first runs lint, types, build and tests. The second rebuilds the commit in a
 
 More in the [threat model](docs/seguranca.md) and the [research summary](docs/pesquisa.md#limitações).
 
+## Documentation
+
+- **Understand:** [research](docs/pesquisa.md), [architecture](docs/arquitetura.md), [threat model](docs/seguranca.md)
+- **Protocols:** [accounts](docs/protocolos/contas.md), [MLS](docs/protocolos/sessoes-mls.md), [v3 envelope](docs/protocolos/envelope-v3.md), [relationships](docs/protocolos/relacoes-independentes.md), [identity log](docs/protocolos/registro-identidades.md)
+- **Verify:** [evidence](docs/evidencias.md), [measurements](docs/medicoes.md), [reproduction](docs/reproducao.md), [audit guide](docs/auditoria.md)
+- **Operate:** [local operation](docs/operacao.md), [distribution](docs/distribuicao.md), [legal obligations](docs/obrigacoes.md)
+- **Decide:** [evaluated alternatives and next steps](docs/decisoes.md)
+- **Participate:** [contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md), [licenses](docs/dependencias.md)
+
 ## License
 
 [MIT](LICENSE). Manrope font under OFL-1.1. Provisional name and branding. Not affiliated with the projects mentioned.

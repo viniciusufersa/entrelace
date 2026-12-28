@@ -170,7 +170,8 @@ async function route(req: IncomingMessage) {
   }
   if (action === "relay") {
     // Uma sessão ligaria a caixa à conta. O pedido é recusado em vez de ignorar o cabeçalho.
-    if (req.headers.authorization!==undefined || req.headers.cookie!==undefined) throw new Failure(400);
+    if (req.headers.authorization !== undefined || req.headers.cookie !== undefined)
+      throw new Failure(400);
     const op = operation.parse(input);
     if (op.op === "create") {
       limit("mailbox", address, 40);
