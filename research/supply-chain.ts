@@ -16,11 +16,17 @@ export function inspectLock(lock: Lock) {
     const hash = entry.integrity.slice("sha512-".length);
     const bytes = Buffer.from(hash, "base64");
     if (
-      url.protocol !== "https:" || url.hostname !== "registry.npmjs.org" ||
-      url.username || url.password || url.search || url.hash ||
-      !entry.integrity.startsWith("sha512-") || bytes.length !== 64 ||
+      url.protocol !== "https:" ||
+      url.hostname !== "registry.npmjs.org" ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      !entry.integrity.startsWith("sha512-") ||
+      bytes.length !== 64 ||
       bytes.toString("base64") !== hash
-    ) throw Error(`Origem ou integridade inválida: ${path}`);
+    )
+      throw Error(`Origem ou integridade inválida: ${path}`);
     count++;
   }
   return count;

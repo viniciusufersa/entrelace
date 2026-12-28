@@ -33,8 +33,8 @@ O MLS segue a [RFC 9420](https://www.rfc-editor.org/rfc/rfc9420). Os códigos pr
 | #12 | [Teste do cofre](../tests/vault-key.test.ts) cobre chave não exportável, frase, sal e dados autenticados. Dispositivo aberto ou frase fraca continuam em risco |
 | #13 | [Inventário](../research/supply-chain.ts) exige origem HTTPS do registro e SHA-512 nos dois lockfiles. CI verifica assinaturas e avisos. Não audita o código dos pacotes |
 | #14 | [Observador](../research/observer.ts) mede colunas e tamanhos em banco sintético. v3 ainda expõe quantidade de mensagens por caixa |
-| #15 | O ensaio mostra classes de tamanho e granularidade armazenada. Correlação temporal e de rede não foi medida |
-| #16 | O inventário identifica limites do transporte local. Não há rede de anonimato ou defesa demonstrada contra observação global |
+| #15 | [Ensaio temporal](../research/traffic.ts) compara entrega imediata e em intervalos com sementes distintas para treino e avaliação. O observador escolhe o envio anterior mais próximo. A precisão depende da carga e do modelo |
+| #16 | [Ensaio de transporte](../research/transport.ts) compara acesso direto e intermediário HTTP local, incluindo falha do intermediário. TLS e redes externas seguem sem medição |
 | #17 | Testes de consentimento, assinatura e comparação cobrem substituições delimitadas. Um servidor pode omitir dados ou apresentar visões isoladas |
 | #18 | A comparação exige referências fixadas. Restaurar conjuntamente o estado e todas as referências pode passar despercebido |
 | #19 | [Limites](../apps/server/limits.ts) limitam cada mapa a 20 mil entradas e recusam novas entradas quando cheio. Saturação pode negar serviço legítimo. Limites são locais ao processo |
@@ -56,6 +56,8 @@ npm audit signatures
 npm audit signatures --prefix apps/lab/mls
 node research/supply-chain.ts
 node research/observer.ts
+node research/traffic.ts
+node research/transport.ts
 ./research/interop/check.ps1 <pasta-dos-jars>
 node research/interop/relation.ts <pasta-dos-jars>
 ```
@@ -70,10 +72,18 @@ As mudanças preservam o formato dos envelopes, a versão e a leitura dos histó
 
 ## Resultados desta execução
 
-Lint, build, 59 testes Node e 33 testes de navegador passaram. A auditoria de dependências não informou vulnerabilidades nos dois projetos. As assinaturas de registro foram verificadas para 23 pacotes instalados na raiz e 11 no laboratório. O inventário dos lockfiles contém 77 e 11 entradas, respectivamente.
+Lint, build, 60 testes Node e 33 testes de navegador passaram. A auditoria de dependências não informou vulnerabilidades nos dois projetos. As assinaturas de registro foram verificadas para 23 pacotes instalados na raiz e 11 no laboratório. O inventário dos lockfiles contém 77 e 11 entradas, respectivamente.
 
 O TLC 2.19 explorou 288 estados distintos no modelo de comparação, sem contraexemplo às invariantes declaradas. A troca MLS com Java passou em duas épocas na suíte `0x0001`. O v3 passou nos dois sentidos para um vetor congelado e um envelope novo. Esses ensaios não cobrem interoperabilidade das suítes MLS privadas.
 
 Na carga local de 1.000 caixas e 10.000 pacotes, com um cliente em loopback, a mediana foi 3,37 ms para gravação e 2,88 ms para leitura. O P95 foi 4,71 e 4,08 ms. A medição histórica registrou 2,94 e 2,54 ms de mediana. São execuções distintas, sem controle de carga da máquina, e a diferença não demonstra regressão causal. [Dados atuais](../research/evidencias/lote-a/carga.json).
 
-O ensaio de metadados encontrou cinco tamanhos distintos no v1 e um no v3 para cinco textos. O banco ainda permite contar mensagens por caixa. A aprovação dos testes não comprova segurança criptográfica integral. As issues que exigem revisão, testemunhas ou operação independente permanecem abertas.
+O ensaio de metadados encontrou cinco tamanhos distintos no v1 e um no v3 para cinco textos. O banco ainda permite contar mensagens por caixa. No [modelo temporal](../research/evidencias/lote-a/trafego.json), com intervalo médio de 1.000 ms, a precisão foi 98,7% na entrega imediata e 78,7% na entrega agendada a cada segundo. A mediana de atraso passou de 47 a 547 ms. A taxa de falso positivo divide associações erradas pelos três pares incorretos possíveis por recepção. O modelo assume um quadro por mensagem e não representa tráfego real.
+
+| Topologia | Quem observa | Limite |
+|---|---|---|
+| Direta | Servidor vê endereço de origem e conteúdo recebido | TLS protege o trânsito, quando configurado fora deste ensaio |
+| Intermediário com terminação | Intermediário vê origem e conteúdo; servidor vê o endereço do intermediário | Introduz confiança e ponto de falha. Cabeçalhos encaminhados podem revelar a origem |
+| Rede de anonimato | Entradas e saídas observam partes distintas do percurso | Exige operador e avaliação próprios. Correlação global permanece possível |
+
+Na [medição local](../research/evidencias/lote-a/transporte.json), o intermediário HTTP elevou a mediana de 1,01 para 1,74 ms em 100 pedidos por topologia. Após desligá-lo, a rota direta continuou respondendo. Os tempos variam por execução. A aprovação dos testes não comprova segurança criptográfica integral. As issues que exigem revisão, testemunhas ou operação independente permanecem abertas.

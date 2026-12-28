@@ -5,30 +5,37 @@ import { handle } from "../packages/schema.ts";
 
 const identity = z.strictObject({
   name: handle,
-  size: z.int().positive().max(2 ** 30),
-  root: z.base64().length(44).refine((value) => {
-    const raw = Buffer.from(value, "base64");
-    return raw.length === 32 && raw.toString("base64") === value;
-  }),
+  size: z
+    .int()
+    .positive()
+    .max(2 ** 30),
+  root: z
+    .base64()
+    .length(44)
+    .refine((value) => {
+      const raw = Buffer.from(value, "base64");
+      return raw.length === 32 && raw.toString("base64") === value;
+    }),
 });
 const session = z.strictObject({
   sid: z.uuidv4(),
   seq: z.int().nonnegative(),
   closed: z.boolean(),
 });
-export const snapshot = z.strictObject({
-  format: z.literal("entrelace-monitor/1"),
-  accounts: z.tuple([identity, identity]),
-  session,
-}).refine(({ accounts }) => accounts[0].name < accounts[1].name);
+export const snapshot = z
+  .strictObject({
+    format: z.literal("entrelace-monitor/1"),
+    accounts: z.tuple([identity, identity]),
+    session,
+  })
+  .refine(({ accounts }) => accounts[0].name < accounts[1].name);
 
 export const digest = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 
 // A impressão deve chegar por um canal confiável fora do domínio observado.
 export function readPinned(path: string, pin: string) {
   const data = readFileSync(path);
-  if (!/^[a-f0-9]{64}$/.test(pin) || digest(data) !== pin)
-    throw Error("Referência inválida.");
+  if (!/^[a-f0-9]{64}$/.test(pin) || digest(data) !== pin) throw Error("Referência inválida.");
   return snapshot.parse(JSON.parse(data.toString("utf8")));
 }
 
