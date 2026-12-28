@@ -30,6 +30,21 @@ A aba **Evidências** do Crypto Lab apresenta este resumo ao lado das medições
 | Omissão perceptível | Não | Parcial, sequência do canal | Numeração interna | relations.test.ts |
 | Rollback do cofre | Não | Detectado pela sequência | Não | [falhas](protocolos/sessoes-mls.md#persistência-e-falhas) |
 
+## Ficha das propriedades
+
+Estados possíveis: planejada, implementada, testada, interoperável, verificada no modelo, auditada. **Nenhuma está auditada.**
+
+| Propriedade e perfil | Significa que | Contra quem | Supõe | Teste positivo | Controle negativo | Estado |
+|---|---|---|---|---|---|---|
+| Sigilo, v3 | Só quem tem a chave da relação abre | Servidor e rede | Impressões comparadas, aparelho íntegro | `should_open_when_sealed…` em relay.test.ts | Contexto e signatário trocados. Cenário com chave exposta no modelo | Testada, interoperável, verificada no modelo |
+| Integridade, v1 | Alteração impede a abertura | Servidor e rede | Chave conferida | `should_open_when_delivered_out_of_order` em crypto.test.ts | `should_reject_when_identity_or_payload_changes` | Testada. Origem verificada no modelo |
+| FS, MLS | Estado copiado depois da leitura não abre o que foi lido | Quem copia o estado | Histórico do cofre não foi copiado | `should_not_reopen…` em exposure.test.ts | Cópia feita antes da leitura abre | Testada |
+| PCS, MLS e v3 | A cópia perde acesso quando a parte exposta renova | Quem só escuta | O atacante não interfere | `should_lock_out_old_copy…` em exposure.test.ts | Renovação só do outro lado, que não recupera | Testada. No v3, também verificada no modelo |
+| Troca de chaves percebida | Chave diferente bloqueia o envio | Servidor malicioso | Alguém comparou antes | relations.test.ts e transparency.test.ts | Sem comparação, o modelo falha | Testada, verificada no modelo |
+| Reversão percebida | Registro antigo é recusado | Servidor malicioso | Referência guardada fora dele | monitor.test.ts | Referência também revertida **passa** | Testada, com limite |
+| Isolamento de relações, v3 | Duas relações da mesma pessoa não têm dado em comum no servidor | Quem lê o banco | Não cobre endereço nem horário | `should_use_unlinkable_identities…` em relations.test.ts | Correlação por tempo não ensaiada | Testada |
+| Versão do cliente, iniciador | Arquivo alterado não é servido | Quem distribui | Impressão da chave por outro canal | client.spec.ts | Um byte a mais recusa a abertura | Testada |
+
 ## Exposição de estado (FS e PCS)
 
 O ensaio copia o estado sintético de um participante e tenta abrir mensagens com o próprio cliente. Cada recusa tem um controle em que o mesmo procedimento abre.
@@ -100,4 +115,4 @@ A primeira tentativa do controle MLS foi recusada porque o prazo de validade pad
 | Interoperabilidade híbrida | Entregue para o v3. Para MLS 0xf00d a biblioteca Java recusa o código privado, e não há segundo cliente. |
 | Independência das referências | Aberta. Monitor, testemunha e registro são executados pela mesma pessoa. Exige um terceiro. |
 
-Comandos em [reprodução](reproducao.md). Custos em [medições](medicoes.md).
+O caminho avaliado para cada tema está em [decisões](decisoes.md). Comandos em [reprodução](reproducao.md). Custos em [medições](medicoes.md).

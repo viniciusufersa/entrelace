@@ -21,7 +21,8 @@ Messengers usually ask for a phone number and for trust in promises that are har
 - **Independent relationships.** Separate keys, address and pseudonym for each contact.
 - **Encrypted local vault.** Keys and history stay in the browser, under a passphrase that never leaves it.
 - **Inspector.** Shows what protected each message and what has not been demonstrated.
-- **Crypto Lab.** Measurements, step-by-step protocols, failure simulation and evidence, no account needed.
+- **Demonstrations.** Architecture layers, a message journey with real encryption, and what the server sees under each profile.
+- **Crypto Lab.** Measurements, concepts, step-by-step protocols, failure simulation and evidence, no account needed.
 
 | Conversation | Crypto Lab |
 |---|---|
@@ -66,6 +67,8 @@ On a Ryzen 7 5700G with Node 24.14.1, median of 100 samples:
 These numbers describe one computer. See the [method and other series](docs/medicoes.md).
 
 ## Architecture
+
+![Five Entrelace layers in perspective, with the Core layer highlighted](docs/imagens/camadas.png)
 
 The browser encrypts, signs and keeps the keys. The server authorizes and delivers envelopes it cannot open. The lab runs in a separate worker with no access to the vault.
 

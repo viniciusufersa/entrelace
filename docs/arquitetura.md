@@ -30,7 +30,7 @@ O worker do laboratório nunca recebe o cofre. `packages/crypto.ts` não importa
 | `packages/schema.ts` | Contratos Zod nas fronteiras |
 | `apps/server` | Autorização, fila, canal MLS, caixas, limites, denúncias. Escuta só em 127.0.0.1 |
 | `apps/client` | Confere a versão assinada, serve o cliente e repassa dados |
-| `apps/web` | Interface com `textContent`, sem HTML dinâmico |
+| `apps/web` | Interface com `textContent`, sem HTML dinâmico. `story.ts` e `concepts.ts` têm as demonstrações, `ask.ts` as confirmações |
 | `apps/lab` | Medições e sessões sintéticas em worker, sem acesso ao cofre |
 | `research` | Bancadas, modelos formais, interoperabilidade, assinatura de versões. `results` guarda séries, `evidencias` guarda saídas de ensaios |
 
@@ -46,7 +46,7 @@ A interface identifica o perfil em uso e nunca troca de um para outro sozinha.
 
 1. O cofre regrava o estado inteiro com IV novo. A revisão anterior é comparada na mesma transação, o que recusa gravações de abas desatualizadas.
 2. Envio: grava a saída no cofre, transmite, confirma. Recepção: valida, grava, confirma ao servidor.
-3. Sessões do servidor vivem em memória, só como digest do token, com 30 minutos de inatividade e máximo de 8 horas.
+3. Sessões do servidor vivem em memória, só como digest do token, com 30 minutos sem pedidos e máximo de 8 horas. A página sincroniza sozinha, então quem mede a falta de uso é ela, com prazo ajustável e padrão de 30 minutos.
 4. Prazos do servidor estão no [inventário de dados](protocolos/contas.md#inventário-de-dados) e em [caixas](protocolos/envelope-v3.md#caixas). SQLite, WAL e backups podem conter resíduos.
 5. A atualização de dados da 0.7 foi [ensaiada antes da publicação](reproducao.md#o-que-não-dá-para-repetir-daqui).
 

@@ -17,7 +17,7 @@ Nenhum nome civil, telefone, e-mail ou documento é solicitado. Um nome de usuá
 
 - Senha de 12 a 128 caracteres, verificada com scrypt (N 32768, r 8, p 3, sal de 32 bytes). O servidor guarda o verificador, nunca a senha.
 - A frase do cofre é outra e não sai do navegador. Protege o IndexedDB com PBKDF2-SHA-256, 600 mil iterações, e AES-256-GCM.
-- Token de sessão aleatório, guardado só como digest. Expira com 30 minutos de inatividade ou 8 horas. Um novo login encerra o anterior.
+- Token de sessão aleatório, guardado só como digest. Expira com 30 minutos sem pedidos ou 8 horas. Com a aba aberta há pedidos automáticos, e a página encerra a sessão após 30 minutos sem toque ou teclado. O prazo muda em Segurança. Um novo login encerra o anterior.
 - O código de recuperação aparece uma vez. Dele derivam, por HKDF, uma credencial de autenticação e uma chave Ed25519. O servidor recebe só a credencial. A chave assina a passagem da identidade antiga para a nova, e os contatos verificam a cadeia.
 - Recuperar troca senha, acesso, código e chaves, cria um cofre vazio e suspende as relações. Não devolve o histórico nem restaura relações independentes.
 - Sem a senha e sem o código, a conta não tem recuperação.
@@ -40,7 +40,7 @@ O aceite não prova que as pessoas compararam as impressões. Relações aceitas
 | Pausa por senha errada | 15 minutos após 8 falhas, por acesso e endereço, igual para acessos inexistentes |
 | Limites | Reposição contínua, por endereço e por conta |
 | Pedido a usuário inexistente, oculto ou já relacionado | Mesma resposta |
-| Denúncia | Voluntária. A pessoa escolhe se inclui as 3 últimas mensagens recebidas. Expira em 30 dias |
+| Denúncia | Voluntária. A pessoa escolhe até 3 mensagens recebidas, nenhuma marcada de início, e vê a prévia do que o operador vai ler. O registro não guarda quem denunciou, mas o servidor em execução vê de qual conta o pedido partiu. Expira em 30 dias |
 
 Limites vivem na memória de um processo. Não impedem ataques distribuídos. Quem compartilha o endereço pode provocar a pausa de um acesso que conheça.
 

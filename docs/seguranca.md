@@ -1,10 +1,21 @@
 # Modelo de ameaças
 
-Priorização qualitativa. As propriedades citadas têm evidência na [matriz](evidencias.md). Nenhuma auditoria independente foi feita.
+Priorização qualitativa. As propriedades citadas têm evidência na [matriz](evidencias.md). O que foi avaliado para reduzir os riscos restantes está em [decisões](decisoes.md). Nenhuma auditoria independente foi feita.
 
 ## Fronteiras
 
 Pessoa → navegador e cofre → iniciador ou servidor → rede local → processo Node → SQLite. Um segundo canal, fora do sistema, liga as pessoas para comparar impressões e entregar convites.
+
+## O que se protege
+
+| Ativo | Onde fica |
+|---|---|
+| Texto das mensagens | Cofre das duas pessoas |
+| Chaves privadas e estado das sessões | Cofre local, sob a frase |
+| Senha, código de recuperação e token | Com a pessoa. O servidor guarda só verificador e resumos |
+| Vínculo entre pessoas | Cofre. Também no servidor, nas conversas por conta |
+| Identidade das chaves | Impressões comparadas e registro |
+| Código do cliente | Versão assinada, para quem usa o iniciador |
 
 ## Adversários
 
@@ -19,6 +30,7 @@ Pessoa → navegador e cofre → iniciador ou servidor → rede local → proces
 | Quem copia o banco | Metadados, tentativa offline de senha | scrypt, HMAC com chave separada, tokens em digest | Médio |
 | Quem copia o cofre fechado | Tentativa offline da frase | PBKDF2 com 600 mil iterações | Depende da frase |
 | Quem copia o cofre aberto uma vez | Histórico guardado e estado atual | MLS: mensagens lidas não reabrem e a cópia perde acesso quando a parte exposta renova | Alto em v1 e v3 até renovar. Atacante ativo pode impedir a recuperação |
+| Quem usa o navegador aberto | Ler e enviar como a pessoa | Encerramento após 30 minutos sem uso, ajustável | Alto dentro do prazo |
 | Quem controla o aparelho | Tudo o que a pessoa vê | Nenhum | Total |
 | Computador quântico futuro | Depende da composição | Sigilo híbrido em todos os perfis, assinatura híbrida no v3 | Assinatura clássica nas contas, no v1 e no MLS |
 

@@ -2,6 +2,18 @@
 
 Todas as versões são experimentais e locais.
 
+## 1.0.0-experimental.3
+
+- Mensageiro com rascunho por conversa, texto selecionável, aviso de novas mensagens e erros junto ao campo
+- Perfil do contato, conta em seções e denúncia com escolha e prévia do que será enviado
+- Página inicial com arquitetura em camadas, percurso de uma mensagem e visão do servidor
+- Aba Conceitos no Crypto Lab, sobre X-Wing, exposição de chaves e comparação de impressões
+- Sessão encerrada pela página após 30 minutos sem uso. Antes, a sincronização automática mantinha a sessão até 8 horas
+- Limite de mensagem conferido em bytes antes do envio
+- Iniciador encerra o pedido quando o servidor interrompe a resposta. Antes, a página ficava esperando
+- Preferência de movimento reduzido passa a valer para todas as transições
+- Alternativas de protocolo avaliadas em [decisões](docs/decisoes.md). Criptografia e formatos não mudaram
+
 ## 1.0.0-experimental.2
 
 - Interface redesenhada: página inicial, cadastro, conversas, Crypto Lab e conta, em claro e escuro

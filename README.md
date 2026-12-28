@@ -19,7 +19,8 @@ Mensageiros costumam pedir um telefone e confiança em promessas difíceis de co
 - **Relações independentes.** Chaves, endereço e pseudônimo próprios para cada contato.
 - **Cofre local cifrado.** Chaves e histórico ficam no navegador, sob uma frase que não sai dele.
 - **Inspetor.** Mostra o que protegeu cada mensagem e o que não foi demonstrado.
-- **Crypto Lab.** Medições, protocolos passo a passo, simulação de falhas e evidências, sem conta.
+- **Demonstrações.** Camadas da arquitetura, percurso de uma mensagem com cifra real e o que o servidor enxerga em cada perfil.
+- **Crypto Lab.** Medições, conceitos, protocolos passo a passo, simulação de falhas e evidências, sem conta.
 
 | Conversa | Crypto Lab |
 |---|---|
@@ -65,6 +66,8 @@ São números de um computador. Veja [método e demais séries](docs/medicoes.md
 
 ## Arquitetura
 
+![Cinco camadas do Entrelace em perspectiva, com a camada Core em destaque](docs/imagens/camadas.png)
+
 O navegador cifra, assina e guarda as chaves. O servidor autoriza e entrega envelopes que não consegue abrir. O laboratório roda em um worker separado, sem acesso ao cofre.
 
 | Pasta | Conteúdo |
@@ -105,6 +108,7 @@ Detalhes no [modelo de ameaças](docs/seguranca.md) e na [pesquisa](docs/pesquis
 - **Protocolos:** [contas](docs/protocolos/contas.md), [MLS](docs/protocolos/sessoes-mls.md), [envelope v3](docs/protocolos/envelope-v3.md), [relações](docs/protocolos/relacoes-independentes.md), [registro](docs/protocolos/registro-identidades.md)
 - **Conferir:** [evidências](docs/evidencias.md), [medições](docs/medicoes.md), [reprodução](docs/reproducao.md), [roteiro para auditoria](docs/auditoria.md)
 - **Operar:** [operação local](docs/operacao.md), [distribuição](docs/distribuicao.md), [obrigações jurídicas](docs/obrigacoes.md)
+- **Decidir:** [alternativas avaliadas e próximos passos](docs/decisoes.md)
 - **Participar:** [contribuir](CONTRIBUTING.md), [segurança](SECURITY.md), [versões](CHANGELOG.md), [licenças](docs/dependencias.md)
 
 ## Licença

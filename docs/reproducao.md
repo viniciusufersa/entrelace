@@ -28,7 +28,7 @@ npm.cmd audit --prefix apps/lab/mls
 node tests/links.mjs
 ```
 
-`check` executa lint, tipos, build, testes Node e testes no Chrome. As portas entre 4287 e 4339 precisam estar livres.
+`check` executa lint, tipos, build, testes Node e testes no Chrome. As portas entre 4287 e 4359 precisam estar livres.
 
 ## Build reproduzível
 
