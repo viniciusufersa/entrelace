@@ -15,7 +15,7 @@
     <svg class="sprite" aria-hidden="true" width="0" height="0">
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" /></symbol>
-      <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24">
@@ -99,79 +99,121 @@
           </div>
         </div>
         <div class="band">
-          <h2>Três nomes, três finalidades</h2>
-          <dl class="terms">
-            <div>
-              <dt>Identificador de acesso</dt>
-              <dd>Gerado no cadastro. Serve só para entrar e não aparece para os contatos.</dd>
-            </div>
-            <div>
-              <dt>Pseudônimo</dt>
-              <dd>
-                É como os contatos veem você. Opcional, muda quando quiser e não prova quem você é.
-              </dd>
-            </div>
-            <div>
-              <dt>Usuário</dt>
-              <dd>
-                Opcional e desativado por padrão. Permite que quem souber o nome exato peça uma
-                conversa.
-              </dd>
-            </div>
-          </dl>
-        </div>
-        <div class="band">
           <h2>Como duas pessoas se encontram</h2>
-          <ol class="path">
-            <li>
-              <h3>Convite</h3>
-              <p>Uma pessoa cria um código de uso único e o entrega por um canal em que confia.</p>
-            </li>
-            <li>
-              <h3>Pedido</h3>
-              <p>A outra usa o código. Ninguém troca mensagens antes do aceite.</p>
-            </li>
-            <li>
-              <h3>Conferência</h3>
-              <p>
-                As duas comparam as impressões digitais das chaves, por voz ou pessoalmente. É assim
-                que uma troca feita pelo servidor aparece.
-              </p>
-            </li>
-            <li>
-              <h3>Conversa</h3>
-              <p>O texto é cifrado no navegador de quem envia e aberto no de quem recebe.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="band">
-          <h2>O que a criptografia cobre</h2>
-          <div class="scope">
-            <div>
-              <h3>Protegido</h3>
-              <ul>
-                <li>O texto das mensagens</li>
-                <li>A origem de cada mensagem, depois de conferidas as impressões</li>
-                <li>O histórico guardado no navegador, por uma frase só sua</li>
-              </ul>
-            </div>
-            <div>
-              <h3>Visível ao servidor</h3>
-              <ul>
-                <li>Endereço de rede e horários</li>
-                <li>Faixa de tamanho das mensagens</li>
-                <li>Quem fala com quem, exceto nas relações independentes</li>
-              </ul>
-            </div>
-            <div>
-              <h3>Não demonstrado</h3>
-              <ul>
-                <li>Resistência à análise de tráfego</li>
-                <li>Recuperação contra um atacante ativo</li>
-                <li>Revisão por uma equipe independente</li>
-              </ul>
-            </div>
+          <div class="prose">
+            <ol class="path">
+              <li>
+                <h3>Convite</h3>
+                <p>
+                  Uma pessoa cria um código de uso único e o entrega por um canal em que confia.
+                </p>
+              </li>
+              <li>
+                <h3>Pedido</h3>
+                <p>A outra usa o código. Ninguém troca mensagens antes do aceite.</p>
+              </li>
+              <li>
+                <h3>Conferência</h3>
+                <p>
+                  As duas comparam as impressões digitais das chaves, por voz ou pessoalmente. É
+                  assim que uma troca feita pelo servidor aparece.
+                </p>
+              </li>
+              <li>
+                <h3>Conversa</h3>
+                <p>O texto é cifrado no navegador de quem envia e aberto no de quem recebe.</p>
+              </li>
+            </ol>
+            <details>
+              <summary>Quais nomes eu uso?</summary>
+              <dl class="terms">
+                <div>
+                  <dt>Identificador de acesso</dt>
+                  <dd>Gerado no cadastro. Serve só para entrar e não aparece para os contatos.</dd>
+                </div>
+                <div>
+                  <dt>Pseudônimo</dt>
+                  <dd>
+                    É como os contatos veem você. Opcional, muda quando quiser e não prova quem você
+                    é.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Usuário</dt>
+                  <dd>
+                    Opcional e desativado por padrão. Permite que quem souber o nome exato peça uma
+                    conversa.
+                  </dd>
+                </div>
+              </dl>
+            </details>
           </div>
+        </div>
+        <div class="feature" id="architecture">
+          <div class="featureHead">
+            <h2>Cinco responsabilidades separadas</h2>
+            <p>
+              Cada parte cuida de uma coisa e tem um limite próprio. Selecione uma camada para ver
+              os dois.
+            </p>
+          </div>
+          <div class="layers">
+            <fieldset class="layerList" aria-label="Camadas do Entrelace"></fieldset>
+            <div class="layerArt"></div>
+            <div class="layerText" aria-live="polite"></div>
+          </div>
+          <details>
+            <summary>Ler as cinco descrições</summary>
+            <dl class="terms" id="layerAll"></dl>
+            <p>
+              O desenho separa responsabilidades. Não mostra servidores, ordem de execução nem uma
+              camada que proteja a outra.
+            </p>
+          </details>
+        </div>
+        <div class="feature" id="journeyDemo">
+          <div class="featureHead">
+            <h2>O caminho de uma mensagem</h2>
+            <p>
+              Escolha um texto fictício e acompanhe. A cifra é real, feita agora neste navegador com
+              chaves descartáveis. Nada sai desta página.
+            </p>
+          </div>
+          <div class="demo">
+            <ol class="stages" aria-label="Etapas"></ol>
+            <div class="ends"></div>
+            <div class="caption" aria-live="polite"></div>
+            <div class="row controls"></div>
+          </div>
+        </div>
+        <div class="feature" id="views">
+          <div class="featureHead">
+            <h2>O que cada lado enxerga</h2>
+            <p>
+              Cifrar o texto não esconde a conversa inteira. A diferença entre os três tipos de
+              conversa está no que sobra para o servidor.
+            </p>
+          </div>
+          <div class="row viewControls">
+            <fieldset class="segmented" aria-label="Ponto de vista">
+              <button type="button" data-view="server" aria-pressed="true">Servidor</button
+              ><button type="button" data-view="device" aria-pressed="false">
+                Aparelho de quem conversa
+              </button>
+            </fieldset>
+            <label class="choice"
+              >Tipo de conversa<select id="viewProfile">
+                <option value="v1">Por conta, HPKE v1</option>
+                <option value="mls">Por conta, MLS experimental</option>
+                <option value="v3">Relação independente, v3</option>
+              </select></label
+            >
+          </div>
+          <dl class="sight" aria-live="polite"></dl>
+          <p class="aside">
+            Linhas baseadas no esquema do banco e no ensaio do operador. Um servidor malicioso pode
+            gravar o que este código não grava. Pseudônimo não é anonimato.
+          </p>
         </div>
         <div class="band">
           <h2>O laboratório mede o que o mensageiro usa</h2>
@@ -214,7 +256,28 @@
             </section>
             <div class="row">
               <button type="button" data-page="lab" class="outline">Medir neste navegador</button
-              ><button type="button" data-page="docs" class="quiet">Como medimos</button>
+              ><button type="button" data-page="lab" data-open="evidence" class="quiet">
+                Ver as evidências
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="band">
+          <h2>O que ainda não foi demonstrado</h2>
+          <div class="prose">
+            <ul class="open">
+              <li>Nenhuma equipe independente revisou o projeto.</li>
+              <li>
+                Se a chave vazar, mensagens antigas dos perfis HPKE v1 e v3 podem ser abertas.
+              </li>
+              <li>A recuperação contra um atacante ativo não foi ensaiada.</li>
+              <li>A resistência à análise de tráfego não foi avaliada.</li>
+              <li>Quem entrega esta página pode entregar outro código.</li>
+            </ul>
+            <p>Por isso, use apenas dados fictícios.</p>
+            <div class="row">
+              <button type="button" class="primary" id="tryIt">Criar conta de teste</button
+              ><button type="button" data-page="docs" class="quiet">Ler a metodologia</button>
             </div>
           </div>
         </div>
@@ -358,7 +421,9 @@
           <div id="requests" aria-live="polite"></div>
           <div id="contacts"></div>
           <div class="self">
-            <button type="button" data-page="settings" id="configure">Perfil e descoberta</button>
+            <button type="button" data-page="settings" id="configure">
+              <span id="ownName">Minha conta</span>
+            </button>
             <small id="connection" role="status">Conectando…</small>
           </div>
         </div>
@@ -452,12 +517,17 @@
             <div class="peerbar">
               <button type="button" id="back" class="icon" aria-label="Voltar às conversas">
                 <svg aria-hidden="true"><use href="#i-back" /></svg>
-              </button><span id="peerAvatar" class="avatar" aria-hidden="true"></span>
-              <div class="peerTitle">
-                <h2 id="peerName">Contato</h2>
-                <small id="verificationStatus">Identidade conferida localmente</small>
-              </div>
-              <button type="button" id="info" class="outline">Ver identidade</button>
+              </button>
+              <h2>
+                <button type="button" id="info" aria-describedby="verificationStatus infoHint">
+                  <span id="peerAvatar" class="avatar" aria-hidden="true"></span
+                  ><span class="peerTitle"
+                    ><span id="peerName">Contato</span
+                    ><small id="verificationStatus">Identidade conferida localmente</small></span
+                  ><svg aria-hidden="true"><use href="#i-more" /></svg>
+                </button>
+              </h2>
+              <span id="infoHint" hidden>Abre o perfil do contato</span>
             </div>
             <details id="session">
               <summary>
@@ -477,18 +547,26 @@
               </div>
             </details>
             <div id="messages" role="log" aria-label="Mensagens"></div>
+            <button type="button" id="latest" class="outline" hidden>
+              <svg aria-hidden="true"><use href="#i-down" /></svg><span></span>
+            </button>
             <form id="composer">
-              <textarea
-                name="text"
-                rows="1"
-                aria-label="Mensagem"
-                placeholder="Escreva uma mensagem"
-                maxlength="4096"
-                autocomplete="off"
-                required
-              ></textarea><button type="submit" class="primary" aria-label="Enviar">
-                <svg aria-hidden="true"><use href="#i-send" /></svg>
-              </button>
+              <p id="sendError" role="alert" hidden></p>
+              <p id="offline" role="status" hidden>Sem conexão com o servidor. Tentando de novo.</p>
+              <div class="compose">
+                <textarea
+                  name="text"
+                  rows="1"
+                  aria-label="Mensagem"
+                  aria-describedby="composeCount"
+                  placeholder="Escreva uma mensagem"
+                  maxlength="4096"
+                  autocomplete="off"
+                ></textarea><button type="submit" class="primary" aria-label="Enviar" disabled>
+                  <svg aria-hidden="true"><use href="#i-send" /></svg>
+                </button>
+              </div>
+              <small id="composeCount" hidden></small>
             </form>
           </div>
         </div>
@@ -500,204 +578,260 @@
             Voltar às conversas
           </button>
         </div>
-        <div class="group">
+        <div class="account">
+          <nav class="rail" aria-label="Seções da conta">
+            <a href="#setProfile">Perfil</a><a href="#setIdentity">Identidade e acesso</a
+            ><a href="#setSecurity">Segurança</a><a href="#setPrivacy">Privacidade</a
+            ><a href="#setLook">Aparência</a><a href="#setRecovery">Recuperação</a
+            ><a href="#setAbout">Sobre</a><a href="#setRisk">Remoção</a>
+          </nav>
           <div>
-            <h3>Perfil</h3>
-            <p>Seus contatos veem <strong id="profile">Perfil</strong>.</p>
-          </div>
-          <form id="preferences">
-            <div class="field">
-              <label for="publicAlias">Pseudônimo</label>
-              <input
-                id="publicAlias"
-                name="display"
-                autocomplete="off"
-                maxlength="32"
-                placeholder="Pessoa sem pseudônimo"
-                aria-describedby="publicAliasHint"
-              ><small id="publicAliasHint">Opcional. Não comprova identidade civil.</small>
-            </div>
-            <div class="field">
-              <label for="publicUsername">Usuário de contato</label>
-              <input
-                id="publicUsername"
-                name="username"
-                autocomplete="off"
-                autocapitalize="none"
-                spellcheck="false"
-                pattern="[a-z][a-z0-9_]{2,23}"
-                maxlength="24"
-                placeholder="ex. horizonte_azul"
-                aria-describedby="usernameHint"
-              ><small id="usernameHint"
-                >Opcional. De 3 a 24 letras minúsculas, números ou _, começando por letra. Ao mudar
-                ou remover, o nome anterior fica reservado para sempre.</small
-              >
-            </div>
-            <label class="check"
-              ><input id="discover" name="discover" type="checkbox"><span
-                >Permitir solicitações pelo usuário exato</span
-              ></label
-            >
-            <button type="submit" class="primary">Salvar perfil</button>
-          </form>
-        </div>
-        <div class="group">
-          <div>
-            <h3>Este dispositivo</h3>
-            <p>
-              Só um navegador por conta. Entrar em outro encerra esta sessão, que dura até 8 horas.
-            </p>
-          </div>
-          <div class="stack">
-            <div class="secret">
-              <h4>Minha impressão digital</h4>
-              <code id="mine" class="print"></code>
-            </div>
-            <details>
-              <summary>Raiz do meu registro</summary>
-              <code id="myRoot"></code>
-              <p>
-                Compare com a raiz exibida pelo contato para a mesma versão. Raízes diferentes
-                exigem interromper a conversa.
-              </p>
-            </details>
-            <label class="check"
-              ><input type="checkbox" id="history" aria-describedby="historyHint"><span
-                >Salvar histórico neste navegador</span
-              ></label
-            ><small id="historyHint"
-              >Desativar remove o histórico do cofre no próximo salvamento. Os identificadores de
-              recebimento permanecem para impedir repetições.</small
-            >
-            <button type="button" id="leave" class="outline">Encerrar sessão</button>
-          </div>
-        </div>
-        <div class="group">
-          <div>
-            <h3>Senha e cópias</h3>
-            <p>As relações independentes não voltam com o código de recuperação.</p>
-          </div>
-          <div class="stack">
-            <details id="copies">
-              <summary>Cópia das relações independentes</summary>
-              <p>
-                Guarde uma cópia cifrada. Ao restaurá-la em outro navegador, renove as chaves de
-                cada relação. Não use a mesma cópia em dois navegadores ao mesmo tempo.
-              </p>
-              <form id="copy">
-                <label
-                  >Frase da cópia<input
-                    type="password"
-                    name="phrase"
+            <div class="group" id="setProfile">
+              <h3>Perfil</h3>
+              <p>Seus contatos veem <strong id="profile">Perfil</strong>.</p>
+              <form id="preferences">
+                <div class="field">
+                  <label for="publicAlias">Pseudônimo</label>
+                  <input
+                    id="publicAlias"
+                    name="display"
                     autocomplete="off"
-                    required
-                    minlength="12"
-                    maxlength="128"
+                    maxlength="32"
+                    placeholder="Pessoa sem pseudônimo"
+                    aria-describedby="publicAliasHint"
+                  ><small id="publicAliasHint">Opcional. Não comprova identidade civil.</small>
+                </div>
+                <div class="field">
+                  <label for="publicUsername">Usuário de contato</label>
+                  <input
+                    id="publicUsername"
+                    name="username"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    pattern="[a-z][a-z0-9_]{2,23}"
+                    maxlength="24"
+                    placeholder="ex. horizonte_azul"
+                    aria-describedby="usernameHint"
+                  ><small id="usernameHint"
+                    >Opcional. De 3 a 24 letras minúsculas, números ou _, começando por letra. Ao
+                    mudar ou remover, o nome anterior fica reservado para sempre.</small
+                  >
+                </div>
+                <label class="check"
+                  ><input id="discover" name="discover" type="checkbox"><span
+                    >Permitir solicitações pelo usuário exato</span
                   ></label
                 >
-                <label
-                  >Arquivo para restaurar<input
-                    type="file"
-                    name="file"
-                    accept="application/json"
-                  ></label
-                >
-                <small>Sem arquivo selecionado, uma cópia nova é baixada.</small>
-                <button type="submit" class="outline">Baixar ou restaurar cópia</button>
+                <button type="submit" class="primary">Salvar perfil</button>
               </form>
-            </details>
-            <details id="account">
-              <summary>Senha e dados da conta</summary>
-              <form id="password">
-                <input
-                  class="accountName"
-                  type="text"
-                  name="username"
-                  autocomplete="username"
-                  readonly
-                  hidden
-                >
-                <label
-                  >Senha atual<input
-                    type="password"
-                    name="password"
-                    autocomplete="current-password"
-                    required
-                    minlength="12"
-                    maxlength="128"
-                  ></label
-                >
-                <label
-                  >Nova senha<input
-                    type="password"
-                    name="next"
-                    autocomplete="new-password"
-                    required
-                    minlength="12"
-                    maxlength="128"
-                  ></label
-                >
-                <label
-                  >Repita a nova senha<input
-                    type="password"
-                    name="again"
-                    autocomplete="new-password"
-                    required
-                    minlength="12"
-                    maxlength="128"
-                  ></label
-                >
-                <button type="submit" class="outline">Trocar senha</button>
-              </form>
+            </div>
+            <div class="group" id="setIdentity">
+              <h3>Identidade e acesso</h3>
               <p>
-                O arquivo abaixo reúne o que o servidor guarda sobre a conta. Não inclui chaves
-                privadas nem mensagens abertas.
+                Só um navegador por conta. Entrar em outro encerra esta sessão, que dura até 8
+                horas.
               </p>
-              <button type="button" id="exportData" class="outline">Baixar meus dados</button>
-            </details>
-          </div>
-        </div>
-        <div class="group">
-          <div>
-            <h3>Remoção</h3>
-            <p>Ações sem volta. As duas pedem a senha.</p>
-          </div>
-          <div class="stack">
-            <details>
-              <summary>Revogar este dispositivo</summary>
+              <div class="stack">
+                <div class="secret">
+                  <h4>Minha impressão digital</h4>
+                  <code id="mine" class="print"></code>
+                  <button type="button" class="quiet" data-copy="mine">Copiar impressão</button>
+                </div>
+                <details>
+                  <summary>Raiz do meu registro</summary>
+                  <code id="myRoot"></code>
+                  <p>
+                    Compare com a raiz exibida pelo contato para a mesma versão. Raízes diferentes
+                    exigem interromper a conversa.
+                  </p>
+                </details>
+                <button type="button" id="leave" class="outline">Encerrar sessão</button>
+              </div>
+            </div>
+            <div class="group" id="setSecurity">
+              <h3>Segurança</h3>
+              <p>Enquanto a sessão está aberta, quem usar este navegador lê suas conversas.</p>
+              <div class="stack">
+                <label class="choice"
+                  >Encerrar sem uso após<select id="idle">
+                    <option value="15">15 minutos</option>
+                    <option value="30">30 minutos</option>
+                    <option value="60">1 hora</option>
+                    <option value="0">Só no fim da sessão</option>
+                  </select></label
+                >
+                <small class="flush"
+                  >Vale para este navegador. Para voltar, são pedidas a senha e a frase do cofre.
+                  Rascunhos não enviados se perdem.</small
+                >
+                <details id="account">
+                  <summary>Trocar senha</summary>
+                  <form id="password">
+                    <input
+                      class="accountName"
+                      type="text"
+                      name="username"
+                      autocomplete="username"
+                      readonly
+                      hidden
+                    >
+                    <label
+                      >Senha atual<input
+                        type="password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                        minlength="12"
+                        maxlength="128"
+                      ></label
+                    >
+                    <label
+                      >Nova senha<input
+                        type="password"
+                        name="next"
+                        autocomplete="new-password"
+                        required
+                        minlength="12"
+                        maxlength="128"
+                      ></label
+                    >
+                    <label
+                      >Repita a nova senha<input
+                        type="password"
+                        name="again"
+                        autocomplete="new-password"
+                        required
+                        minlength="12"
+                        maxlength="128"
+                      ></label
+                    >
+                    <button type="submit" class="outline">Trocar senha</button>
+                  </form>
+                </details>
+              </div>
+            </div>
+            <div class="group" id="setPrivacy">
+              <h3>Privacidade</h3>
               <p>
-                Apaga o cofre local e a fila desta conta. Para voltar, use o código de recuperação.
+                O servidor guarda seu perfil, suas chaves públicas e, nas conversas por conta, quem
+                são seus contatos. As relações independentes não aparecem nele como suas.
               </p>
-              <form id="revoke">
-                <label
-                  >Confirme sua senha<input
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                    name="password"
+              <div class="stack">
+                <label class="check"
+                  ><input type="checkbox" id="history" aria-describedby="historyHint"><span
+                    >Salvar histórico neste navegador</span
                   ></label
-                ><button type="submit" class="danger outline">Revogar e apagar</button>
-              </form>
-            </details>
-            <details>
-              <summary>Excluir conta</summary>
+                ><small id="historyHint"
+                  >Desativar remove o histórico do cofre no próximo salvamento. Os identificadores
+                  de recebimento permanecem para impedir repetições.</small
+                >
+                <p>
+                  O arquivo abaixo reúne o que o servidor guarda sobre a conta. Não inclui chaves
+                  privadas nem mensagens abertas.
+                </p>
+                <button type="button" id="exportData" class="outline">Baixar meus dados</button>
+              </div>
+            </div>
+            <div class="group" id="setLook">
+              <h3>Aparência</h3>
+              <fieldset class="segmented" id="themes" aria-label="Tema">
+                <button type="button" data-theme="system">Do sistema</button
+                ><button type="button" data-theme="light">Claro</button
+                ><button type="button" data-theme="dark">Escuro</button>
+              </fieldset>
+            </div>
+            <div class="group" id="setRecovery">
+              <h3>Recuperação</h3>
               <p>
-                Remove do servidor perfil, chaves públicas, relações, fila, sessões e registro de
-                identidade, além do cofre deste navegador. Restam resumos com chave que impedem o
-                reuso dos identificadores. Cópias dos contatos não são alcançadas.
+                O código guardado no cadastro cria outro acesso e outras chaves. Ele não traz de
+                volta o histórico nem as relações independentes.
               </p>
-              <form id="erase">
-                <label
-                  >Confirme sua senha<input
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                    name="password"
-                  ></label
-                ><button type="submit" class="danger outline">Excluir definitivamente</button>
-              </form>
-            </details>
+              <div class="stack">
+                <details id="copies">
+                  <summary>Cópia das relações independentes</summary>
+                  <p>
+                    Guarde uma cópia cifrada. Ao restaurá-la em outro navegador, renove as chaves de
+                    cada relação. Não use a mesma cópia em dois navegadores ao mesmo tempo.
+                  </p>
+                  <form id="copy">
+                    <label
+                      >Frase da cópia<input
+                        type="password"
+                        name="phrase"
+                        autocomplete="off"
+                        required
+                        minlength="12"
+                        maxlength="128"
+                      ></label
+                    >
+                    <label
+                      >Arquivo para restaurar<input
+                        type="file"
+                        name="file"
+                        accept="application/json"
+                      ></label
+                    >
+                    <small>Sem arquivo selecionado, uma cópia nova é baixada.</small>
+                    <button type="submit" class="outline">Baixar ou restaurar cópia</button>
+                  </form>
+                </details>
+              </div>
+            </div>
+            <div class="group" id="setAbout">
+              <h3>Sobre</h3>
+              <p>
+                Entrelace <span id="appVersion"></span>. Experimento sem auditoria independente. Use
+                apenas dados fictícios.
+              </p>
+              <div class="row">
+                <button type="button" data-page="docs" class="outline">Metodologia</button
+                ><button type="button" data-page="lab" data-open="evidence" class="outline">
+                  Evidências e limites
+                </button>
+              </div>
+            </div>
+            <div class="group risk" id="setRisk">
+              <h3>Remoção</h3>
+              <p>Ações sem volta. As duas pedem a senha.</p>
+              <div class="stack">
+                <details>
+                  <summary>Revogar este dispositivo</summary>
+                  <p>
+                    Apaga o cofre local e a fila desta conta. Para voltar, use o código de
+                    recuperação.
+                  </p>
+                  <form id="revoke">
+                    <label
+                      >Confirme sua senha<input
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        name="password"
+                      ></label
+                    ><button type="submit" class="danger outline">Revogar e apagar</button>
+                  </form>
+                </details>
+                <details>
+                  <summary>Excluir conta</summary>
+                  <p>
+                    Remove do servidor perfil, chaves públicas, relações, fila, sessões e registro
+                    de identidade, além do cofre deste navegador. Restam resumos com chave que
+                    impedem o reuso dos identificadores. Cópias dos contatos não são alcançadas.
+                  </p>
+                  <form id="erase">
+                    <label
+                      >Confirme sua senha<input
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        name="password"
+                      ></label
+                    ><button type="submit" class="danger outline">Excluir definitivamente</button>
+                  </form>
+                </details>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -713,6 +847,7 @@
         </div>
         <fieldset id="modes" aria-label="Ambientes do laboratório">
           <button type="button" data-mode="bench" aria-pressed="true">Medições</button>
+          <button type="button" data-mode="concepts">Conceitos</button>
           <button type="button" data-mode="explore">Protocolos</button>
           <button type="button" data-mode="simulate">Simulador</button>
           <button type="button" data-mode="evidence">Evidências</button>
@@ -922,6 +1057,114 @@
                 <svg aria-hidden="true"><use href="#i-down" /></svg>JSON
               </button>
             </details>
+          </div>
+        </div>
+        <div id="concepts" hidden>
+          <div class="concept" id="hybrid">
+            <h3>Dois problemas difíceis em vez de um</h3>
+            <p>
+              X-Wing combina um método clássico e um pós-quântico para estabelecer uma chave. A
+              escolha abaixo muda só a explicação. O mensageiro usa sempre a combinação.
+            </p>
+            <fieldset class="segmented" aria-label="Parte do X-Wing">
+              <button type="button" data-part="classic">X25519</button
+              ><button type="button" data-part="both">X-Wing</button
+              ><button type="button" data-part="quantum">ML-KEM-768</button>
+            </fieldset>
+            <div class="hybridArt"></div>
+            <div class="hybridText" aria-live="polite"></div>
+            <section class="tableFrame" aria-label="Três tarefas separadas">
+              <table class="data words">
+                <caption>
+                  Três tarefas separadas. Ser híbrido em uma não torna as outras híbridas.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Tarefa</th>
+                    <th scope="col">HPKE v1</th>
+                    <th scope="col">MLS 0xf00d</th>
+                    <th scope="col">Relação v3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Estabelecer o segredo</th>
+                    <td>X-Wing, híbrido</td>
+                    <td>X-Wing, híbrido</td>
+                    <td>X-Wing, híbrido</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cifrar e autenticar o texto</th>
+                    <td>AES-256-GCM</td>
+                    <td>AES-256-GCM</td>
+                    <td>AES-256-GCM</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Assinar</th>
+                    <td>Ed25519, só clássica</td>
+                    <td>Ed25519, só clássica</td>
+                    <td>Ed25519 e ML-DSA-65</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+          <div class="concept" id="evolution">
+            <h3>Se alguém copiar o estado do aparelho</h3>
+            <p>
+              Bia recebe oito mensagens. Depois da quarta, alguém copia as chaves do aparelho dela e
+              guarda todo o tráfego. Depois da sexta, pode haver uma renovação. Quais mensagens a
+              cópia abre?
+            </p>
+            <div class="row viewControls">
+              <label class="choice"
+                >Perfil<select id="evoProfile">
+                  <option value="mls">MLS 0xf00d</option>
+                  <option value="v3">Relação v3</option>
+                  <option value="v1">HPKE v1</option>
+                </select></label
+              >
+              <label class="choice"
+                >Quem renova<select id="evoRenew">
+                  <option value="exposed">Bia, a parte copiada</option>
+                  <option value="other">Ana, a outra parte</option>
+                  <option value="none">Ninguém</option>
+                </select></label
+              >
+              <label class="choice"
+                >Quem copiou<select id="evoAttacker">
+                  <option value="passive">Só escuta</option>
+                  <option value="active">Também interfere</option>
+                </select></label
+              >
+            </div>
+            <ol class="timeline"></ol>
+            <div class="evoText" aria-live="polite"></div>
+            <p>
+              O histórico já aberto no cofre é outra história. Quem abre o cofre lê o que está
+              guardado nele, em qualquer perfil.
+            </p>
+          </div>
+          <div class="concept" id="compare">
+            <h3>Por que comparar impressões</h3>
+            <p>
+              O servidor entrega as chaves públicas. Se ele trocar uma delas, a conversa funciona
+              igual e a troca só aparece quando as pessoas comparam os códigos por outro canal.
+            </p>
+            <div class="row">
+              <button type="button" class="outline" id="compareHonest">
+                Entregar a chave certa
+              </button><button type="button" class="outline" id="compareSwap">
+                Trocar a chave de Bia
+              </button>
+            </div>
+            <div class="prints" aria-live="polite" hidden></div>
+            <p>
+              O registro de identidades ajuda a notar versões diferentes. Hoje, porém, registro,
+              monitor e referências rodam sob a mesma pessoa. Se o banco e a referência voltarem
+              juntos a uma versão antiga, a verificação passa. Testemunhas independentes ainda não
+              existem.
+            </p>
           </div>
         </div>
         <div id="explore" hidden>
@@ -1240,55 +1483,111 @@
       <button type="button" id="close" class="icon" aria-label="Fechar">
         <svg aria-hidden="true"><use href="#i-close" /></svg>
       </button>
-      <h2 id="who">Contato</h2>
+      <div class="profile">
+        <span id="whoAvatar" class="avatar" aria-hidden="true"></span>
+        <div>
+          <h2 id="who">Contato</h2>
+          <p id="contactSummary"></p>
+        </div>
+      </div>
       <p id="warning"></p>
-      <p id="contactSummary"></p>
-      <h3>Impressão do contato</h3>
-      <code id="theirs" class="print"></code>
-      <h3>Minha impressão</h3>
-      <code id="own" class="print"></code>
+      <dl id="standing" class="facts"></dl>
+      <h3>Compare por outro canal</h3>
+      <p>
+        Leia os códigos em voz alta ou mostre pessoalmente. Cada um precisa ser igual nos dois
+        aparelhos.
+      </p>
+      <div class="secret">
+        <h4>Impressão do contato</h4>
+        <code id="theirs" class="print"></code>
+      </div>
+      <div class="secret">
+        <h4>Minha impressão</h4>
+        <code id="own" class="print"></code>
+      </div>
       <p id="consentProof"></p>
-      <button type="button" id="trust" class="primary">Conferi as duas impressões</button
-      ><button type="button" id="decline" class="outline" hidden>Recusar solicitação</button>
+      <div class="row">
+        <button type="button" id="trust" class="primary">Conferi as duas impressões</button
+        ><button type="button" id="decline" class="outline" hidden>Recusar solicitação</button>
+      </div>
       <details id="recordBox">
-        <summary>Conferir registro de identidade</summary>
+        <summary>Histórico e registro das chaves</summary>
         <code id="contactRoot"></code>
         <p>
           Confira com a pessoa a mesma versão e raiz exibidas em Minha conta. A inclusão no registro
           complementa a comparação das impressões.
         </p>
       </details>
-      <details id="reportBox" hidden>
-        <summary>Denunciar ao operador</summary>
-        <form id="report">
-          <label
-            >Motivo<select name="category">
-              <option value="spam">Spam</option>
-              <option value="assedio">Assédio</option>
-              <option value="golpe">Golpe</option>
-              <option value="outro">Outro</option>
-            </select></label
-          >
-          <label>Descrição opcional<input name="note" maxlength="1000" autocomplete="off"></label>
-          <label class="check"
-            ><input type="checkbox" name="attach"><span
-              >Anexar o texto das 3 últimas mensagens recebidas</span
-            ></label
-          >
-          <small
-            >O operador desta instalação lerá o que você enviar. O registro expira em 30 dias e não
-            identifica quem denunciou. O texto anexado não prova autoria.</small
-          >
-          <button type="submit" class="outline">Enviar denúncia</button>
-        </form>
-      </details>
-      <div class="row manage">
-        <button type="button" class="outline" id="rotate" hidden>
-          Renovar chaves desta relação
-        </button>
-        <button type="button" class="danger quiet" id="endRelation" hidden>Encerrar relação</button>
-        <button type="button" class="danger quiet" id="block" hidden>Bloquear contato</button>
-        <button type="button" class="danger quiet" id="remove">Apagar conversa local</button>
+      <div class="manage" id="manage">
+        <div class="deed" id="rotateBox">
+          <p>Gera novas chaves e novo endereço só para esta relação.</p>
+          <button type="button" class="outline" id="rotate">Renovar chaves</button>
+        </div>
+        <div class="deed" id="reportBox">
+          <p>Avisa quem opera esta instalação. Você escolhe o que incluir.</p>
+          <button type="button" class="outline" id="openReport">Denunciar</button>
+        </div>
+      </div>
+      <div class="manage risk" id="risk">
+        <h3>Ações sem volta</h3>
+        <div class="deed" id="endBox">
+          <p>Avisa o contato e apaga as chaves. O histórico continua aqui.</p>
+          <button type="button" class="outline danger" id="endRelation">Encerrar relação</button>
+        </div>
+        <div class="deed" id="blockBox">
+          <p id="blockHelp"></p>
+          <button type="button" class="outline danger" id="block">Bloquear contato</button>
+        </div>
+        <div class="deed" id="removeBox">
+          <p id="removeHelp"></p>
+          <button type="button" class="outline danger" id="remove">Apagar conversa local</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="reporting" class="card" aria-labelledby="reportTitle">
+      <h2 id="reportTitle">Denunciar contato</h2>
+      <form id="report">
+        <label
+          >Motivo<select name="category">
+            <option value="spam">Spam</option>
+            <option value="assedio">Assédio</option>
+            <option value="golpe">Golpe</option>
+            <option value="outro">Outro</option>
+          </select></label
+        >
+        <label
+          >Descrição opcional<textarea
+            name="note"
+            rows="2"
+            maxlength="1000"
+            autocomplete="off"
+          ></textarea></label
+        >
+        <fieldset id="excerpts">
+          <legend>Mensagens recebidas para incluir, até 3</legend>
+          <div></div>
+        </fieldset>
+        <div>
+          <h3>O operador vai ler</h3>
+          <code id="reportPreview"></code>
+        </div>
+        <small
+          >O registro guarda o contato denunciado e o dia, por 30 dias, sem o seu nome. Não é uma
+          denúncia anônima: o servidor em funcionamento vê de qual conta ela partiu, e o conteúdo
+          pode identificar você. O texto anexado não prova autoria.</small
+        >
+        <div class="row end">
+          <button type="button" class="outline" id="cancelReport">Cancelar</button
+          ><button type="submit" class="primary">Enviar denúncia</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="ask" class="card" aria-labelledby="askTitle" aria-describedby="askText">
+      <h2 id="askTitle">Confirmar</h2>
+      <p id="askText"></p>
+      <div class="row end">
+        <button type="button" class="outline" id="askNo">Cancelar</button
+        ><button type="button" class="primary" id="askYes">Continuar</button>
       </div>
     </dialog>
   </body>

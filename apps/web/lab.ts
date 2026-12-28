@@ -1,3 +1,4 @@
+import { ask } from "./ask.ts";
 import { script } from "./trusted.ts";
 import { version } from "../../packages/version.ts";
 import { recordTrial } from "../lab/records.ts";
@@ -186,6 +187,12 @@ function show(data: Report) {
   button("csv").onclick = () => download("entrelace.csv", csv(data.rows));
 }
 const prefix = "entrelace.lab.v2.";
+const removal = {
+  title: "Excluir esta execução?",
+  text: "Só este registro sai do navegador. Exporte antes se quiser guardar os dados.",
+  action: "Excluir execução",
+  danger: true,
+};
 function archive() {
   const root = get("runs");
   root.replaceChildren();
@@ -203,8 +210,8 @@ function archive() {
     const newer = new Map<string, Report>();
     for (const key of names) {
       const entry = el("article");
-      const remove = action("Excluir", () => {
-        if (confirm("Excluir apenas esta execução local?")) {
+      const remove = action("Excluir", async () => {
+        if (await ask(removal)) {
           localStorage.removeItem(key);
           archive();
         }
@@ -261,6 +268,7 @@ function archive() {
     root.textContent = "O navegador bloqueou o histórico local.";
   }
 }
+export { mode as openLab };
 function mode(id: string) {
   for (const b of document.querySelectorAll<HTMLButtonElement>("#modes button")) {
     const name = b.dataset.mode as string;
@@ -592,8 +600,8 @@ function sessionArchive() {
         item.append(el("p", "Registro de conversa inválido."));
       }
       item.append(
-        action("Excluir", () => {
-          if (confirm("Excluir esta execução local?")) {
+        action("Excluir", async () => {
+          if (await ask(removal)) {
             localStorage.removeItem(key);
             sessionArchive();
           }

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import type { ChildProcess } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { launch } from "./launch.ts";
+import { inspect } from "./inspect.ts";
 // Um servidor por processo de teste, para permitir repetição em paralelo.
 const port = String(4330 + Number(process.env.TEST_PARALLEL_INDEX ?? 0));
 test.use({ baseURL: `http://127.0.0.1:${port}` });
@@ -17,76 +18,6 @@ test.beforeAll(async () => {
 test.afterAll(() => {
   server.kill();
 });
-const inspect = (page: Page) =>
-  page.evaluate(() => {
-    const found: string[] = [];
-    const visible = (e: Element) => e.checkVisibility({ visibilityProperty: true });
-    const describe = (e: Element) =>
-      `${e.tagName.toLowerCase()}#${e.id} ${(e.textContent ?? "").trim().slice(0, 40)}`;
-    const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
-    for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) found.push(`id ${id}`);
-    for (const e of document.querySelectorAll("button,a,input,select,textarea,summary")) {
-      if (!visible(e)) continue;
-      const field = e as HTMLInputElement;
-      const labelled = (e.getAttribute("aria-labelledby") ?? "")
-        .split(" ")
-        .map((id) => document.getElementById(id)?.textContent ?? "")
-        .join("");
-      const name =
-        e.getAttribute("aria-label") ||
-        labelled ||
-        [...(field.labels ?? [])].map((l) => l.textContent).join("") ||
-        (/BUTTON|A|SUMMARY/.test(e.tagName) ? e.textContent : "");
-      if (!name?.trim()) found.push(`sem nome ${describe(e)}`);
-      const box = e.getBoundingClientRect();
-      const target = field.labels?.[0]?.getBoundingClientRect() ?? box;
-      // Links dentro de texto estão fora do critério 2.5.8.
-      if (e.tagName !== "A" && Math.max(box.height, target.height) < 24)
-        found.push(`alvo pequeno ${describe(e)}`);
-    }
-    const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
-    const luminance = (c: number[]) =>
-      [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
-        const v = c[i] / 255;
-        return sum + w * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-      }, 0);
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const e = node.parentElement;
-      if (!e || !node.textContent?.trim() || !visible(e) || e.closest(":disabled,svg,option"))
-        continue;
-      const style = getComputedStyle(e);
-      if (!style.color.startsWith("rgb")) continue;
-      let holder: Element | null = e;
-      let back = [255, 255, 255];
-      while (holder) {
-        const s = getComputedStyle(holder);
-        const c = parse(s.backgroundColor);
-        // Fundos com imagem ou transparência parcial exigem avaliação visual.
-        if (s.backgroundImage !== "none") break;
-        if (c.length === 3 || c[3] === 1) {
-          back = c;
-          break;
-        }
-        holder = holder.parentElement;
-      }
-      const [light, dark] = [luminance(parse(style.color)), luminance(back)].sort((a, b) => b - a);
-      const ratio = (light + 0.05) / (dark + 0.05);
-      const size = Number.parseFloat(style.fontSize);
-      const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-      if (ratio < (large ? 3 : 4.5)) found.push(`contraste ${ratio.toFixed(2)} ${describe(e)}`);
-    }
-    let level = 0;
-    for (const h of document.querySelectorAll("h1,h2,h3,h4,h5,h6")) {
-      if (!visible(h)) continue;
-      const next = Number(h.tagName[1]);
-      if (level && next > level + 1) found.push(`salto de título ${describe(h)}`);
-      level = next;
-    }
-    if (document.documentElement.scrollWidth > innerWidth) found.push("rolagem horizontal");
-    if (!document.documentElement.lang) found.push("sem idioma");
-    return [...new Set(found)];
-  });
 for (const [theme, width] of [
   ["light", 1440],
   ["dark", 375],
@@ -105,6 +36,12 @@ for (const [theme, width] of [
       theme === "dark",
     );
     await collect("início");
+    for (const summary of await page.locator("#home summary").all()) await summary.click();
+    for (const name of ["Cifrar", "Transmitir", "Abrir"]) {
+      await page.locator("#journeyDemo .controls").getByRole("button", { name }).click();
+      await expect(page.locator("#journeyDemo [aria-current]")).toContainText(name);
+      await collect(name);
+    }
     for (const name of ["lab", "docs"]) {
       await page.locator(`nav [data-page=${name}]`).click();
       await collect(name);
@@ -112,6 +49,12 @@ for (const [theme, width] of [
     await page.locator("nav [data-page=lab]").click();
     await page.selectOption("#study", "sessions");
     await collect("sessões");
+    await page.click("[data-mode=concepts]");
+    await page.click("#compareSwap");
+    await expect(page.locator(".prints .verdict")).toContainText("não batem");
+    await collect("conceitos");
+    await page.click("[data-mode=evidence]");
+    await collect("evidências");
     await page.locator(".brand").click();
     await page.click("#begin");
     await collect("cadastro");
@@ -163,7 +106,7 @@ for (const [theme, width] of [
         await collect(p, "credenciais");
         await p.click("#saved");
         await enter(p);
-        await expect(p.locator("#connection")).toHaveText("Conectado");
+        await expect(p.locator("#connection")).toHaveText("Conectado ao servidor");
         return p;
       }),
     );
@@ -208,6 +151,20 @@ for (const [theme, width] of [
     await collect(a, "inspetor");
     await a.keyboard.press("Escape");
     await expect(a.locator("#messages button")).toBeFocused();
+    // Perfil do contato e confirmação. Escape fecha um painel por vez e devolve o foco.
+    await a.locator("#info").focus();
+    await a.keyboard.press("Enter");
+    await expect(a.locator("#verify")).toBeVisible();
+    await collect(a, "perfil do contato");
+    await a.click("#endRelation");
+    await expect(a.locator("#askNo")).toBeFocused();
+    await collect(a, "confirmação");
+    await a.keyboard.press("Escape");
+    await expect(a.locator("#ask")).toBeHidden();
+    await expect(a.locator("#endRelation")).toBeFocused();
+    await a.keyboard.press("Escape");
+    await expect(a.locator("#info")).toBeFocused();
+    await expect(a.locator("#composer textarea")).toBeEnabled();
     await a.click("#login");
     for (const summary of await a.locator("#settings summary").all()) await summary.click();
     await collect(a, "conta");

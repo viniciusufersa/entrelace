@@ -12,6 +12,7 @@ let privately: ReturnType<typeof relations>;
 import { pinOf } from "../../packages/relay.ts";
 import { identity, mailbox, handle, pseudonym, type Identity } from "../../packages/schema.ts";
 import {
+  bytes,
   decode,
   generate,
   fingerprint,
@@ -23,7 +24,11 @@ import {
 } from "../../packages/crypto.ts";
 import { vault, type Message } from "../../packages/vault.ts";
 import { draw } from "./art.ts";
-import { setupLab } from "./lab.ts";
+import { openLab, setupLab } from "./lab.ts";
+import { ask } from "./ask.ts";
+import { setupStory } from "./story.ts";
+import { setupConcepts } from "./concepts.ts";
+import { version } from "../../packages/version.ts";
 const unnamed = "Pessoa sem pseudônimo";
 function get<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
@@ -64,10 +69,10 @@ function warn(text = "", success = false) {
   // Erros ficam até a próxima ação. Confirmações saem sozinhas.
   if (success) fading = setTimeout(warn, 8000);
 }
-function queue(action: () => Promise<void>) {
+function queue(action: () => Promise<void>, report: (text: string) => void = warn) {
   tasks = tasks.then(action).catch((error) => {
     if (modal.open) modal.close();
-    warn(
+    report(
       error instanceof Error && error.constructor === Error
         ? error.message
         : "Operação interrompida. Confira os dados e tente de novo.",
@@ -92,29 +97,45 @@ function page(id: string) {
   // Quem navega por teclado não pode ficar com o foco em uma tela escondida.
   if (document.activeElement?.closest("[hidden]")) get("main").focus({ preventScroll: true });
 }
-function theme(dark: boolean) {
+const system = matchMedia("(prefers-color-scheme:dark)");
+function theme(choice: string) {
+  const dark = choice === "system" ? system.matches : choice === "dark";
   document.documentElement.classList.toggle("dark", dark);
+  for (const b of document.querySelectorAll<HTMLElement>("#themes button"))
+    b.setAttribute("aria-pressed", String(b.dataset.theme === choice));
   draw(dark);
 }
-let preferred = matchMedia("(prefers-color-scheme:dark)").matches;
-try {
-  if (localStorage.theme) preferred = localStorage.theme === "dark";
-} catch {
-  warn("Preferências locais indisponíveis.");
-}
-theme(preferred);
-get("theme").onclick = () => {
-  const dark = !document.documentElement.classList.contains("dark");
-  theme(dark);
+// Preferências deste navegador. Nada aqui é secreto nem vai ao servidor.
+function preference(name: string, value?: string) {
   try {
-    localStorage.theme = dark ? "dark" : "light";
+    if (value !== undefined) localStorage.setItem(name, value);
+    return localStorage.getItem(name);
   } catch {
-    warn("Tema aplicado somente nesta página.");
+    if (value !== undefined) warn("Preferência aplicada somente nesta página.");
+    return value ?? null;
   }
+}
+theme(preference("theme") ?? "system");
+system.onchange = () => {
+  if ((preference("theme") ?? "system") === "system") theme("system");
 };
+function chooseTheme(choice: string) {
+  theme(choice);
+  preference("theme", choice);
+}
+get("theme").onclick = () =>
+  chooseTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+for (const b of document.querySelectorAll<HTMLElement>("#themes button"))
+  b.onclick = () => chooseTheme(b.dataset.theme ?? "system");
+get("appVersion").textContent = version;
+setupStory();
+setupConcepts();
 setupLab();
 for (const b of document.querySelectorAll<HTMLElement>("[data-page]"))
-  b.onclick = () => page(b.dataset.page ?? "home");
+  b.onclick = () => {
+    if (b.dataset.open) openLab(b.dataset.open);
+    page(b.dataset.page ?? "home");
+  };
 const leads: Record<string, string> = {
   login: "Use o identificador que você guardou no cadastro.",
   register:
@@ -231,7 +252,7 @@ for (const field of document.querySelectorAll<HTMLInputElement>("input[type=pass
   field.form?.addEventListener("submit", () => show(false));
   show(false);
 }
-get("begin").onclick = () => (token ? page("chat") : auth("register"));
+get("begin").onclick = get("tryIt").onclick = () => (token ? page("chat") : auth("register"));
 get("login").onclick = () => (token ? page("settings") : auth("login"));
 get("switch").onclick = () => auth(mode === "login" ? "register" : "login");
 get("reset").onclick = () => auth("recover");
@@ -298,13 +319,19 @@ const relay: Relay = async (input) =>
       ? { ...input, work: await solve((await anonymous("challenge", {})).challenge) }
       : input,
   );
-function submit(id: string, action: (data: Record<string, string>) => Promise<void>) {
+function submit(
+  id: string,
+  action: (data: Record<string, string>) => Promise<void>,
+  question?: Parameters<typeof ask>[0],
+) {
   const f = form(id);
-  f.onsubmit = (event) => {
+  f.onsubmit = async (event) => {
     event.preventDefault();
     const button = f.querySelector<HTMLButtonElement>("button[type=submit]");
     if (!button || button.disabled) return;
+    if (question && !(await ask(question))) return;
     warn();
+    if (id === "composer") failed();
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     const label = [...button.childNodes];
@@ -318,13 +345,17 @@ function submit(id: string, action: (data: Record<string, string>) => Promise<vo
     if (id === "search") search.value = "";
     const selected = peer,
       selectedMode = mode;
-    queue(async () => {
-      if ((id === "composer" && selected !== peer) || (id === "access" && selectedMode !== mode))
-        throw Error("Seleção alterada. Confira os dados e tente novamente.");
-      await action(data);
-    }).finally(() => {
+    queue(
+      async () => {
+        if ((id === "composer" && selected !== peer) || (id === "access" && selectedMode !== mode))
+          throw Error("Seleção alterada. Confira os dados e tente novamente.");
+        await action(data);
+      },
+      id === "composer" ? failed : warn,
+    ).finally(() => {
       button.disabled = false;
       button.removeAttribute("aria-busy");
+      if (id === "composer") ready();
       // A tela de acesso troca o texto do botão quando muda de modo.
       if (id !== "access" || selectedMode === mode) button.replaceChildren(...label);
     });
@@ -463,14 +494,19 @@ get("leave").onclick = () =>
       lock();
     }
   });
-submit("revoke", async ({ password }) => {
-  if (!confirm("Revogar o dispositivo e apagar os dados locais?")) return;
+const revoking = async ({ password }: Record<string, string>) => {
   await request("revoke", { password });
   try {
     await box.erase();
   } finally {
     lock();
   }
+};
+submit("revoke", revoking, {
+  title: "Revogar este dispositivo?",
+  text: "O cofre deste navegador é apagado, com chaves e histórico. Para voltar, será preciso o código de recuperação.",
+  action: "Revogar e apagar",
+  danger: true,
 });
 function download(data: string, name: string) {
   const link = document.createElement("a");
@@ -485,27 +521,39 @@ submit("password", async ({ password, next, again }) => {
   form("password").reset();
   lock();
 });
-submit("erase", async ({ password }) => {
-  if (!confirm("Excluir a conta do servidor e o cofre deste navegador? Não há como desfazer."))
-    return;
+const erasing = async ({ password }: Record<string, string>) => {
   await request("erase", { password });
   try {
     await box.erase();
   } finally {
     lock();
   }
+};
+submit("erase", erasing, {
+  title: "Excluir a conta para sempre?",
+  text: "Apaga a conta no servidor e o cofre deste navegador. As mensagens que já chegaram aos contatos continuam com eles.",
+  action: "Excluir conta e cofre",
+  danger: true,
 });
 get("exportData").onclick = () =>
   queue(async () => {
     const data = JSON.stringify(await request("export"), null, 2);
     download(data, "entrelace-meus-dados.json");
   });
-historyBox.onchange = () =>
+historyBox.onchange = async () => {
+  if (
+    !historyBox.checked &&
+    !(await ask({
+      title: "Parar de salvar o histórico?",
+      text: "As mensagens guardadas neste navegador são removidas agora. As cópias dos contatos continuam com eles.",
+      action: "Remover histórico",
+      danger: true,
+    }))
+  ) {
+    historyBox.checked = true;
+    return;
+  }
   queue(async () => {
-    if (!historyBox.checked && !confirm("Remover o histórico persistido deste navegador?")) {
-      historyBox.checked = true;
-      return;
-    }
     box.state.history = historyBox.checked;
     try {
       await box.save();
@@ -514,6 +562,7 @@ historyBox.onchange = () =>
       throw error;
     }
   });
+};
 const records = new Map<string, Continuity[]>();
 async function lookup(name: string) {
   const prior = checkpoint(name);
@@ -560,6 +609,7 @@ async function refreshPeople(initialize = false) {
     if (person.status === "accepted" && pinned) await trust.keep(person, pinned);
   }
   get("profile").textContent = result.alias || unnamed;
+  get("ownName").textContent = result.alias || "Definir pseudônimo";
   if (initialize) {
     get<HTMLInputElement>("publicAlias").value = result.alias;
     get<HTMLInputElement>("publicUsername").value = result.username ?? "";
@@ -611,8 +661,14 @@ function pendingRelations(list: HTMLElement) {
           ? "Convite independente aberto · cancelar"
           : "Pedido independente enviado · cancelar",
         r.phase,
-        () => {
-          if (!confirm("Cancelar e apagar as chaves desta relação?")) return;
+        async () => {
+          const sure = await ask({
+            title: r.phase === "offered" ? "Cancelar o convite?" : "Cancelar o pedido?",
+            text: "As chaves criadas para esta relação são apagadas e o código deixa de funcionar.",
+            action: "Cancelar e apagar",
+            danger: true,
+          });
+          if (!sure) return;
           queue(async () => {
             hideOffer();
             await privately.cancel(r.id);
@@ -621,8 +677,8 @@ function pendingRelations(list: HTMLElement) {
       );
   }
 }
-function face(node: HTMLElement, name: string) {
-  const label = labelFor(name);
+function face(node: HTMLElement, name: string, alias?: string) {
+  const label = alias === undefined ? labelFor(name) : alias || unnamed;
   // A cor diferencia contatos sem pseudônimo. Não representa identidade nem confiança.
   const tone = Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 997, 7) % 4;
   node.className = `avatar tone${tone}`;
@@ -634,10 +690,42 @@ const spell = (pin: string) =>
     .match(/.{4}/g)
     ?.join(" ")
     .toUpperCase() ?? "";
+type Fact = [string, string];
+function facts(target: string, items: Fact[]) {
+  get(target).replaceChildren(
+    ...items.flatMap(([name, value]) => {
+      const dt = document.createElement("dt"),
+        dd = document.createElement("dd");
+      dt.textContent = name;
+      dd.textContent = value;
+      return [dt, dd];
+    }),
+  );
+}
+// Cada ação tem uma explicação ao lado. As duas aparecem ou somem juntas.
+function deeds(shown: Record<string, boolean>) {
+  for (const [id, on] of Object.entries(shown)) get(id).hidden = !on;
+  for (const id of ["manage", "risk"])
+    get(id).hidden = ![...get(id).querySelectorAll<HTMLElement>(".deed")].some((x) => !x.hidden);
+}
 async function showRelation(r: Relation, candidate?: Relation["candidates"][number]) {
-  for (const id of ["recordBox", "reportBox", "trust", "decline", "block", "remove"])
-    get(id).hidden = true;
+  for (const id of ["recordBox", "trust", "decline"]) get(id).hidden = true;
   const active = r.phase === "active";
+  face(get("whoAvatar"), r.id, candidate ? candidate.alias : undefined);
+  facts("standing", [
+    [
+      "Conversa",
+      candidate ? "Aguarda sua decisão" : active ? "Aceita pelas duas partes" : "Encerrada",
+    ],
+    [
+      "Identidade",
+      candidate
+        ? "Ainda não conferida"
+        : "Chaves próprias desta relação. A comparação por outro canal não fica registrada.",
+    ],
+    ["Proteção", "Envelope v3. X-Wing, com assinaturas Ed25519 e ML-DSA-65"],
+    ["Denúncia", "Indisponível aqui. O servidor não sabe que esta relação existe."],
+  ]);
   get("who").textContent = candidate ? candidate.alias || unnamed : labelFor(r.id);
   get("theirs").textContent = candidate
     ? spell(await pinOf(candidate.party))
@@ -655,10 +743,18 @@ async function showRelation(r: Relation, candidate?: Relation["candidates"][numb
         : "Chaves exclusivas desta relação. Compare por outro canal para confirmar quem é a pessoa.";
   get("consentProof").textContent =
     "Assinaturas Ed25519 e ML-DSA-65 verificadas neste navegador. O servidor não registra este vínculo.";
-  get("rotate").hidden = !active || !!r.previous;
-  get("endRelation").hidden = !active;
-  get("block").hidden = !active;
-  get("remove").hidden = !!candidate;
+  deeds({
+    rotateBox: active && !r.previous,
+    reportBox: false,
+    endBox: active,
+    blockBox: active,
+    removeBox: !candidate,
+  });
+  get("blockHelp").textContent = "Não avisa o contato. O endereço e as chaves são apagados.";
+  get("removeHelp").textContent =
+    r.phase === "closed"
+      ? "Tira a relação e as mensagens deste navegador. O contato mantém a cópia dele."
+      : "Apaga as mensagens só deste navegador. O contato mantém a cópia dele.";
   get("remove").textContent =
     r.phase === "closed" ? "Remover relação e histórico" : "Apagar conversa local";
   if (candidate) {
@@ -679,36 +775,51 @@ async function showRelation(r: Relation, candidate?: Relation["candidates"][numb
       queue(() => privately.decline(r.id, candidate.id));
     };
   }
-  const run = (question: string, action: () => Promise<void>) => () => {
-    if (!confirm(question)) return;
-    modal.close();
-    queue(action);
-  };
+  const run =
+    (title: string, text: string, action: string, operation: () => Promise<void>, danger = true) =>
+    async () => {
+      if (!(await ask({ title, text, action, danger }))) return;
+      modal.close();
+      queue(operation);
+    };
   get("rotate").onclick = run(
-    "Gerar novas chaves e novo endereço para esta relação? O contato verificará a troca automaticamente.",
+    "Renovar as chaves?",
+    "Novas chaves e novo endereço são criados. O contato confere a troca sozinho, pela assinatura das chaves atuais.",
+    "Renovar",
     () => privately.rotate(r.id),
+    false,
   );
   get("endRelation").onclick = run(
-    "Encerrar a relação, avisar o contato e apagar as chaves? O histórico local permanece.",
+    "Encerrar a relação?",
+    "O contato é avisado e as chaves são apagadas. O histórico continua neste navegador.",
+    "Encerrar relação",
     () => privately.end(r.id, true),
   );
   get("block").onclick = run(
-    "Bloquear sem avisar? O endereço desta relação deixa de existir e as chaves são apagadas.",
+    "Bloquear este contato?",
+    "O contato não é avisado. O endereço desta relação deixa de existir e as chaves são apagadas.",
+    "Bloquear",
     () => privately.end(r.id, false),
   );
-  get("remove").onclick = run("Apagar o histórico local desta conversa?", async () => {
-    box.state.messages = box.state.messages.filter((m) => m.peer !== r.id);
-    if (privately.get(r.id)?.phase === "closed") {
-      if (peer?.name === r.id) {
-        peer = undefined;
-        get("chat").classList.remove("talking");
-        start(false);
-      }
-      await privately.forget(r.id);
-    } else await box.save();
-    render();
-  });
+  get("remove").onclick = run(
+    r.phase === "closed" ? "Remover relação e histórico?" : "Apagar a conversa local?",
+    "As mensagens somem só deste navegador. Não há como recuperá-las.",
+    "Apagar",
+    async () => {
+      box.state.messages = box.state.messages.filter((m) => m.peer !== r.id);
+      if (privately.get(r.id)?.phase === "closed") {
+        if (peer?.name === r.id) {
+          peer = undefined;
+          get("chat").classList.remove("talking");
+          start(false);
+        }
+        await privately.forget(r.id);
+      } else await box.save();
+      render();
+    },
+  );
   modal.showModal();
+  modal.scrollTop = 0;
 }
 function closedLabel(r: Relation) {
   const reasons = {
@@ -829,7 +940,6 @@ get("cancelInvite").onclick = () =>
   });
 async function verify(device: Identity) {
   const mine = box.state.keys.device;
-  for (const id of ["rotate", "endRelation"]) get(id).hidden = true;
   get("recordBox").hidden = false;
   get("remove").textContent = "Apagar conversa local";
   if (device.name === mine.name) throw Error("Busque outra pessoa.");
@@ -848,30 +958,70 @@ async function verify(device: Identity) {
     await refreshPeople();
   };
   get("who").textContent = labelFor(device.name);
+  face(get("whoAvatar"), device.name);
   get("decline").hidden = !incoming;
-  get("block").hidden = !person;
+  const phase = links.local(device.name)?.phase;
+  facts("standing", [
+    [
+      "Conversa",
+      incoming
+        ? "Aguarda sua decisão"
+        : trust.authorized(person)
+          ? "Aceita pelas duas partes"
+          : person?.status === "accepted"
+            ? "Aceita, falta conferir a identidade"
+            : "Suspensa",
+    ],
+    [
+      "Identidade",
+      changed
+        ? "Mudou desde a última conferência"
+        : old
+          ? "Você confirmou neste navegador"
+          : "Ainda não conferida",
+    ],
+    [
+      "Proteção",
+      phase === "active"
+        ? "MLS experimental. Chaves avançam a cada mensagem"
+        : !phase || phase === "legacy"
+          ? "HPKE v1. A chave de quem recebe é fixa"
+          : "MLS, com envio suspenso",
+    ],
+  ]);
+  deeds({
+    rotateBox: false,
+    reportBox: !!person,
+    endBox: false,
+    blockBox: !!person,
+    removeBox: !!old,
+  });
+  get("blockHelp").textContent =
+    "Encerra a conversa nos dois sentidos e apaga a fila no servidor. Esta versão não tem desbloqueio.";
+  get("removeHelp").textContent =
+    "Apaga as mensagens só deste navegador. O contato mantém a cópia dele.";
   get("decline").onclick = () => {
     modal.close();
     queue(() => decide("decline"));
   };
-  get("block").onclick = () => {
-    if (
-      !confirm(
-        "Bloquear definitivamente este contato e encerrar a comunicação? O histórico local será mantido.",
-      )
-    )
-      return;
+  get("block").onclick = async () => {
+    const sure = await ask({
+      title: `Bloquear ${labelFor(device.name)}?`,
+      text: "A conversa termina nos dois sentidos e não pode ser reaberta com este contato. O histórico continua aqui. Se quiser denunciar, faça isso antes.",
+      action: "Bloquear",
+      danger: true,
+    });
+    if (!sure) return;
     modal.close();
     queue(() => decide("block"));
   };
   get("warning").textContent = changed
     ? "A identidade mudou. Envio bloqueado até nova conferência."
     : old
-      ? "Identidade conferida neste navegador."
+      ? ""
       : "Compare os dois códigos pessoalmente ou por outro canal confiável.";
   get("contactSummary").textContent = old
-    ? box.state.messages.filter((m) => m.peer === device.name).length +
-      " mensagens nesta sessão e no histórico local."
+    ? `Mensagens neste navegador: ${box.state.messages.filter((m) => m.peer === device.name).length}`
     : "";
   get("theirs").textContent = await display(device);
   get("contactRoot").textContent = reference(device.name);
@@ -902,31 +1052,7 @@ async function verify(device: Identity) {
     : trust.authorized(person)
       ? "Pedido e aceite assinados pelas duas identidades e verificados neste navegador."
       : "Sem par de assinaturas verificado para esta conversa.";
-  get("reportBox").hidden = !person;
-  form("report").reset();
-  form("report").onsubmit = (event) => {
-    event.preventDefault();
-    const data = new FormData(form("report"));
-    const excerpts = data.get("attach")
-      ? box.state.messages
-          .filter((m) => m.peer === device.name && m.status === "Recebida")
-          .slice(-3)
-          .map((m) => m.text.slice(0, 1000))
-      : [];
-    if (excerpts.length && !confirm("O operador poderá ler as mensagens anexadas. Continuar?"))
-      return;
-    modal.close();
-    queue(async () => {
-      await request("report", {
-        peer: device.name,
-        category: data.get("category"),
-        note: data.get("note"),
-        excerpts,
-      });
-      warn("Denúncia registrada para o operador desta instalação.", true);
-    });
-  };
-  get("remove").hidden = !old;
+  get("openReport").onclick = () => openReport(device);
   get("trust").onclick = () => {
     modal.close();
     queue(async () => {
@@ -943,8 +1069,14 @@ async function verify(device: Identity) {
       await sync();
     });
   };
-  get("remove").onclick = () => {
-    if (!confirm("Apagar o histórico local desta conversa?")) return;
+  get("remove").onclick = async () => {
+    const sure = await ask({
+      title: "Apagar a conversa local?",
+      text: "As mensagens somem só deste navegador. Não há como recuperá-las.",
+      action: "Apagar",
+      danger: true,
+    });
+    if (!sure) return;
     modal.close();
     queue(async () => {
       box.state.messages = box.state.messages.filter((m) => m.peer !== device.name);
@@ -953,8 +1085,72 @@ async function verify(device: Identity) {
     });
   };
   modal.showModal();
+  modal.scrollTop = 0;
 }
 get("close").onclick = () => modal.close();
+const reporting = get<HTMLDialogElement>("reporting");
+get("cancelReport").onclick = () => reporting.close();
+function openReport(device: Identity) {
+  const f = form("report");
+  f.reset();
+  const recent = box.state.messages
+    .filter((m) => m.peer === device.name && m.status === "Recebida")
+    .slice(-10)
+    .reverse();
+  const list = get("excerpts").querySelector("div") as HTMLElement;
+  list.replaceChildren(
+    ...recent.map((m) => {
+      const label = document.createElement("label"),
+        input = document.createElement("input"),
+        text = document.createElement("span");
+      label.className = "check";
+      input.type = "checkbox";
+      input.name = "attach";
+      input.value = m.id;
+      text.textContent = m.text;
+      label.append(input, text);
+      return label;
+    }),
+  );
+  get("excerpts").hidden = !recent.length;
+  const boxes = [...list.querySelectorAll("input")];
+  const category = f.querySelector("select") as HTMLSelectElement;
+  const chosen = () =>
+    recent
+      .filter((m) => boxes.some((x) => x.checked && x.value === m.id))
+      .reverse()
+      .map((m) => m.text.slice(0, 1000));
+  const note = () => String(new FormData(f).get("note") ?? "").trim();
+  // A prévia usa os mesmos valores do envio. Só isto e o contato denunciado saem daqui.
+  const preview = () => {
+    const full = boxes.filter((x) => x.checked).length >= 3;
+    for (const x of boxes) x.disabled = full && !x.checked;
+    get("reportPreview").textContent = [
+      `Contato: ${labelFor(device.name)}`,
+      `Motivo: ${category.selectedOptions[0].text}`,
+      `Descrição: ${note() || "nenhuma"}`,
+      ...(chosen().length ? chosen().map((x) => `Mensagem: ${x}`) : ["Mensagens: nenhuma"]),
+    ].join("\n");
+  };
+  f.oninput = preview;
+  preview();
+  f.onsubmit = (event) => {
+    event.preventDefault();
+    const data = {
+      peer: device.name,
+      category: category.value,
+      note: note(),
+      excerpts: chosen(),
+    };
+    reporting.close();
+    modal.close();
+    queue(async () => {
+      await request("report", data);
+      warn("Denúncia registrada para o operador desta instalação.", true);
+    });
+  };
+  reporting.showModal();
+}
 const narrow = matchMedia("(max-width: 720px)");
 // Em tela pequena a lista fica escondida. Os pedidos acompanham a tela aberta.
 function placeRequests() {
@@ -1021,7 +1217,13 @@ get("info").onclick = () =>
     else if (peer) await verify(await lookup(peer.name));
   });
 function select(device: Identity) {
-  if (peer?.name !== device.name) form("composer").reset();
+  if (peer?.name !== device.name) {
+    keepDraft();
+    failed();
+    peer = device;
+    composer.value = drafts.get(device.name) ?? "";
+    grow();
+  }
   peer = device;
   search.value = "";
   get("chat").classList.add("active", "talking");
@@ -1148,9 +1350,27 @@ function contacts() {
   }
 }
 filter.oninput = contacts;
+const meaning = {
+  Pendente: "Guardada neste navegador, sem confirmação do servidor.",
+  Enviada: "Aceita pelo servidor. Não indica que chegou ao contato.",
+  Entregue: "O servidor informou que o navegador do contato a recebeu. Não indica leitura.",
+  Recebida: "Aberta neste navegador.",
+};
 async function inspect(m: Message) {
   const root = get("proof");
-  root.replaceChildren();
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "outline";
+  copy.textContent = "Copiar texto";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(m.text);
+      copy.textContent = "Texto copiado";
+    } catch {
+      copy.textContent = "Selecione o texto na conversa";
+    }
+  };
+  root.replaceChildren(copy);
   const group = (title: string) => {
     const h = document.createElement("h3");
     h.textContent = title;
@@ -1165,7 +1385,7 @@ async function inspect(m: Message) {
   };
   group("Mensagem");
   row("Identificador", m.id);
-  row("Estado", `${m.status} · ${day(m.time)} às ${clock(m.time)}`);
+  row("Estado", `${m.status} · ${day(m.time)} às ${clock(m.time)}. ${meaning[m.status]}`);
   if (m.checkpoint) {
     row(
       "Registro de identidade",
@@ -1356,11 +1576,54 @@ composer.onkeydown = (event) => {
   event.preventDefault();
   form("composer").requestSubmit();
 };
+// Rascunhos ficam só na memória desta página. Nada é enviado enquanto a pessoa digita.
+const drafts = new Map<string, string>();
+const limit = 4096;
+const sendButton = form("composer").querySelector("button") as HTMLButtonElement;
+function keepDraft() {
+  if (!peer) return;
+  if (composer.value) drafts.set(peer.name, composer.value);
+  else drafts.delete(peer.name);
+}
+function sentDraft(to: Identity, text: string) {
+  if (drafts.get(to.name) === text) drafts.delete(to.name);
+  if (peer?.name !== to.name || composer.value !== text) return;
+  form("composer").reset();
+  grow();
+}
+function failed(text = "") {
+  get("sendError").textContent = text;
+  get("sendError").hidden = !text;
+}
+function ready() {
+  const size = bytes(composer.value).length;
+  const count = get("composeCount");
+  // O limite é em bytes. Letras acentuadas ocupam dois e emojis, quatro ou mais.
+  count.hidden = size < limit * 0.9;
+  count.textContent =
+    size > limit
+      ? `Texto longo demais. Passou ${size - limit} de ${limit} bytes.`
+      : `Restam ${limit - size} bytes.`;
+  count.classList.toggle("error", size > limit);
+  sendButton.disabled =
+    composer.disabled || !composer.value.trim() || size > limit || sendButton.ariaBusy === "true";
+}
+function grow() {
+  if (!CSS.supports("field-sizing", "content")) {
+    composer.style.height = "auto";
+    composer.style.height = `${composer.scrollHeight}px`;
+  }
+  ready();
+}
+composer.oninput = () => {
+  failed();
+  grow();
+};
 const guidance = {
   legacy:
     "Cada envio usa uma chave nova, mas a chave de quem recebe é fixa. Se ela vazar, mensagens gravadas por terceiros podem ser lidas. O MLS experimental troca as chaves ao longo da conversa.",
   invited: "Seu contato propôs trocar para o MLS experimental. O envio volta depois do aceite.",
-  waiting: "Proposta enviada. O envio volta quando o contato aceitar o MLS.",
+  waiting: "Proposta enviada. O envio será retomado quando o contato aceitar.",
   active:
     "As chaves avançam a cada mensagem. Renovar troca os segredos da sessão. Se alguém copiou este aparelho, é nele que a renovação precisa ser feita.",
   blocked:
@@ -1381,7 +1644,8 @@ function describe(state: string, help: string, attention: boolean) {
 }
 function writable(allowed: boolean) {
   composer.disabled = !allowed;
-  composer.placeholder = allowed ? "Escreva uma mensagem" : "Envio indisponível agora";
+  composer.placeholder = allowed ? "Escreva uma mensagem" : "Envio suspenso";
+  ready();
 }
 function sessionBar() {
   if (!peer) return;
@@ -1400,7 +1664,7 @@ function sessionBar() {
     describe(
       active ? "Cifrada de ponta a ponta · relação independente" : closedLabel(own),
       active
-        ? "O servidor não registra este vínculo. As chaves podem ser renovadas em Ver identidade."
+        ? "O servidor não registra este vínculo. As chaves podem ser renovadas no perfil do contato."
         : "O histórico continua neste navegador. Para voltar a conversar, crie outro convite.",
       !active,
     );
@@ -1421,6 +1685,15 @@ function sessionBar() {
     active: `MLS experimental · época ${c?.epoch}`,
     blocked: "MLS bloqueado · continuidade perdida",
     closed: "MLS encerrado · escolha o perfil",
+  };
+  // O nome técnico fica nos detalhes. O título diz o que está acontecendo.
+  const situation = {
+    legacy: "Cifrada de ponta a ponta",
+    invited: "Seu contato propôs outra proteção",
+    waiting: "Aguardando confirmação do contato",
+    active: "Cifrada de ponta a ponta · chaves avançam a cada mensagem",
+    blocked: "Envio bloqueado · a sessão perdeu a sequência",
+    closed: "Sessão encerrada · escolha como continuar",
   };
   get("sessionLabel").textContent = c?.outbox ? "MLS · envio pendente" : labels[phase];
   get("activate").hidden = !!c?.outbox || !["legacy", "closed", "invited"].includes(phase);
@@ -1450,19 +1723,21 @@ function sessionBar() {
   }
   const calm = phase === "legacy" || phase === "active";
   describe(
+    c?.outbox ? "Envio aguardando confirmação do servidor" : situation[phase],
     c?.outbox
-      ? "Envio aguardando confirmação do servidor"
-      : calm
-        ? `Cifrada de ponta a ponta${phase === "active" ? " · MLS experimental" : ""}`
-        : labels[phase],
-    guidance[phase],
-    !calm,
+      ? "A mensagem está guardada neste navegador e já foi cifrada. Sincronizar repete o mesmo envio, sem duplicar."
+      : guidance[phase],
+    !calm || !!c?.outbox,
   );
 }
-function control(id: string, operation: (p: Identity) => Promise<void>) {
-  get(id).onclick = () => {
+function control(
+  id: string,
+  operation: (p: Identity) => Promise<void>,
+  question?: (p: Identity) => Parameters<typeof ask>[0],
+) {
+  get(id).onclick = async () => {
     const p = peer;
-    if (!p) return;
+    if (!p || (question && !(await ask(question(p))))) return;
     queue(async () => {
       if (peer !== p) return;
       warn();
@@ -1474,28 +1749,36 @@ function control(id: string, operation: (p: Identity) => Promise<void>) {
     });
   };
 }
-control("activate", async (p) => {
-  const invited = links.local(p.name)?.phase === "invited";
-  if (
-    confirm(
-      `Usar MLS experimental com ${labelFor(p.name)}? Suíte privada, sem certificação. Use apenas dados fictícios.`,
-    )
-  )
-    await links.transmit(p, invited ? "welcome" : "offer");
-});
+control(
+  "activate",
+  (p) => links.transmit(p, links.local(p.name)?.phase === "invited" ? "welcome" : "offer"),
+  (p) => ({
+    title: `Usar MLS experimental com ${labelFor(p.name)}?`,
+    text: "As chaves passam a avançar a cada mensagem. O envio fica suspenso até as duas pessoas aceitarem. A suíte é privada e não tem certificação.",
+    action: "Usar MLS",
+  }),
+);
 control("renew", (p) => links.transmit(p, "commit"));
 control("refresh", sync);
-control("finish", async (p) => {
-  if (
-    confirm(
-      "Encerrar MLS? Isso invalida a sessão e descarta entregas pendentes. O histórico local permanece.",
-    )
-  )
-    await links.close(p.name);
-});
-control("legacy", async (p) => {
-  if (confirm("Voltar ao HPKE v1 legado, sem evolução de chaves?")) await links.legacy(p.name);
-});
+control(
+  "finish",
+  (p) => links.close(p.name),
+  () => ({
+    title: "Encerrar a sessão MLS?",
+    text: "As chaves da sessão deixam de valer e entregas pendentes são descartadas. O histórico local permanece.",
+    action: "Encerrar sessão",
+    danger: true,
+  }),
+);
+control(
+  "legacy",
+  (p) => links.legacy(p.name),
+  () => ({
+    title: "Voltar ao HPKE v1?",
+    text: "As mensagens continuam cifradas, mas a chave de quem recebe volta a ser fixa. Se ela vazar, mensagens gravadas podem ser lidas.",
+    action: "Usar HPKE v1",
+  }),
+);
 function render() {
   sessionBar();
   pendingRelations(get("requests"));
@@ -1504,54 +1787,97 @@ function render() {
     face(get("peerAvatar"), peer.name);
   }
   contacts();
-  const log = get("messages");
-  const atEnd =
-    log.scrollHeight - log.scrollTop - log.clientHeight < 70 || log.dataset.peer !== peer?.name;
-  log.dataset.peer = peer?.name ?? "";
-  const focused =
-    document.activeElement instanceof HTMLElement
-      ? document.activeElement.dataset.message
-      : undefined;
-  log.replaceChildren();
-  let last: Message | undefined;
-  for (const m of box.state.messages.filter((x) => x.peer === peer?.name)) {
-    const out = m.status !== "Recebida";
-    if (!last || day(m.time) !== day(last.time)) {
-      const date = document.createElement("time");
-      date.textContent = dayTitle(m.time);
-      log.append(date);
+  messages();
+}
+const log = get("messages");
+// A lista rola e precisa receber foco pelo teclado.
+log.tabIndex = 0;
+const latest = get("latest");
+const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 70;
+function toEnd() {
+  log.scrollTop = log.scrollHeight;
+  latest.hidden = true;
+}
+latest.onclick = () => {
+  toEnd();
+  log.focus({ preventScroll: true });
+};
+log.onscroll = () => {
+  if (nearEnd()) latest.hidden = true;
+};
+function bubble(m: Message) {
+  const p = document.createElement("p");
+  const text = document.createElement("span");
+  text.textContent = m.text;
+  const details = document.createElement("button");
+  details.type = "button";
+  details.dataset.message = m.id;
+  details.title = "Ver como esta mensagem foi protegida";
+  // Uma gravação recusada troca os objetos do cofre. Por isso a busca é pelo identificador.
+  details.onclick = () =>
+    queue(async () => {
+      const current = box.state.messages.find((x) => x.id === m.id && x.peer === m.peer);
+      if (current) await inspect(current);
+    });
+  p.append(text, details);
+  return p;
+}
+// Só acrescenta ou ajusta o que mudou. Recriar a lista perderia a seleção de texto e o foco, e
+// faria leitores de tela repetirem a conversa.
+function messages() {
+  const name = peer?.name ?? "";
+  const moved = log.dataset.peer !== name;
+  if (moved) log.replaceChildren();
+  log.dataset.peer = name;
+  const stay = !moved && !nearEnd();
+  const old = new Map([...log.children].map((x) => [(x as HTMLElement).dataset.key ?? "", x]));
+  let place = log.firstElementChild;
+  let arrived = 0;
+  const put = (key: string, make: () => HTMLElement) => {
+    let node = old.get(key) as HTMLElement | undefined;
+    if (!node) {
+      node = make();
+      node.dataset.key = key;
     }
-    const p = document.createElement("p");
-    const inspectButton = document.createElement("button");
-    inspectButton.type = "button";
-    inspectButton.dataset.message = m.id;
-    inspectButton.title = "Inspecionar proteção da mensagem";
-    inspectButton.onclick = () => queue(() => inspect(m));
-    inspectButton.textContent = m.text;
-    const small = document.createElement("small");
-    small.textContent = out ? `${clock(m.time)} · ${m.status}` : clock(m.time);
-    inspectButton.append(small);
-    p.append(inspectButton);
-    if (out) p.className = "out";
-    if (
-      last &&
-      day(last.time) === day(m.time) &&
-      out === (last.status !== "Recebida") &&
-      m.time - last.time < 180000
-    )
-      p.classList.add("joined");
-    log.append(p);
-    if (focused === m.id) inspectButton.focus({ preventScroll: true });
+    old.delete(key);
+    if (node === place) place = node.nextElementSibling;
+    else log.insertBefore(node, place);
+    return node;
+  };
+  let last: Message | undefined;
+  for (const m of box.state.messages.filter((x) => x.peer === name)) {
+    const out = m.status !== "Recebida";
+    if (!last || day(m.time) !== day(last.time))
+      put(`d${day(m.time)}`, () => document.createElement("time")).textContent = dayTitle(m.time);
+    if (!old.has(m.id) && !out) arrived++;
+    const p = put(m.id, () => bubble(m));
+    p.classList.toggle("out", out);
+    p.classList.toggle(
+      "joined",
+      !!last &&
+        day(last.time) === day(m.time) &&
+        out === (last.status !== "Recebida") &&
+        m.time - last.time < 180000,
+    );
+    const label = out ? `${clock(m.time)} · ${m.status}` : clock(m.time);
+    const details = p.querySelector("button");
+    if (details && details.textContent !== label) details.textContent = label;
     last = m;
   }
-  if (!last) {
-    const hint = document.createElement("div");
-    hint.className = "hint";
-    hint.textContent =
-      "Tudo pronto. Depois de enviar, clique em uma mensagem para ver como ela foi protegida.";
-    log.append(hint);
+  if (!last)
+    put("hint", () => {
+      const hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent =
+        "Nenhuma mensagem ainda. Depois de enviar, toque no horário para ver como ela foi protegida.";
+      return hint;
+    });
+  for (const x of old.values()) x.remove();
+  if (!stay) toEnd();
+  else if (arrived) {
+    (latest.querySelector("span") as HTMLElement).textContent = "Novas mensagens";
+    latest.hidden = false;
   }
-  if (atEnd) log.scrollTop = log.scrollHeight;
 }
 submit("composer", async ({ text }) => {
   if (!peer) return;
@@ -1561,7 +1887,7 @@ submit("composer", async ({ text }) => {
       await privately.send(to.name, text);
     } finally {
       const last = box.state.messages.at(-1);
-      if (peer === to && last?.peer === to.name && last.text === text) form("composer").reset();
+      if (last?.peer === to.name && last.text === text) sentDraft(to, text);
       render();
     }
     return;
@@ -1578,8 +1904,6 @@ submit("composer", async ({ text }) => {
       await links.transmit(to, "message", text);
     } finally {
       if (
-        peer === to &&
-        composer.value === text &&
         box.state.messages.some(
           (m) =>
             m.mls?.sid === channel.sid &&
@@ -1588,7 +1912,7 @@ submit("composer", async ({ text }) => {
             m.text === text,
         )
       )
-        form("composer").reset();
+        sentDraft(to, text);
       render();
     }
     return;
@@ -1612,7 +1936,7 @@ submit("composer", async ({ text }) => {
     time: Date.now(),
     status: "Enviada",
   });
-  if (peer === to && composer.value === text) form("composer").reset();
+  sentDraft(to, text);
   try {
     await box.save();
   } catch {
@@ -1697,7 +2021,8 @@ function connect() {
   socket = ws;
   ws.onopen = () => ws.send(token);
   ws.onmessage = () => {
-    get("connection").textContent = "Conectado";
+    get("connection").textContent = "Conectado ao servidor";
+    get("offline").hidden = true;
     get("connection").classList.add("online");
     queue(sync);
   };
@@ -1705,6 +2030,7 @@ function connect() {
     if (!token) return;
     if (event.code === 4001) return lock();
     get("connection").textContent = "Reconectando…";
+    get("offline").hidden = false;
     get("connection").classList.remove("online");
     setTimeout(connect, 2500);
   };
@@ -1712,3 +2038,45 @@ function connect() {
 setInterval(() => {
   if (token && socket?.readyState === WebSocket.OPEN) queue(sync);
 }, 30000);
+// O servidor só conta pedidos, e a sincronização automática os renova. Quem mede o uso é a página.
+const idle = get<HTMLSelectElement>("idle");
+idle.value = preference("idle") ?? "30";
+if (!idle.value) idle.value = "30";
+idle.onchange = () => preference("idle", idle.value);
+let used = Date.now();
+let warned = false;
+function touch() {
+  used = Date.now();
+  if (warned) warn();
+  warned = false;
+}
+for (const kind of ["pointerdown", "keydown", "wheel"])
+  addEventListener(kind, touch, { passive: true, capture: true });
+setInterval(() => {
+  const minutes = Number(idle.value);
+  if (!token || !minutes) return;
+  const left = used + minutes * 60000 - Date.now();
+  if (left <= 0) {
+    fetch("/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: "{}",
+      keepalive: true,
+    }).catch(() => {});
+    try {
+      sessionStorage.setItem("ended", "1");
+    } catch {}
+    lock();
+  } else if (left <= 60000 && !warned) {
+    warned = true;
+    warn(
+      "Sem uso há algum tempo. A sessão será encerrada em 1 minuto. Toque ou digite para continuar.",
+    );
+  }
+}, 5000);
+try {
+  if (sessionStorage.getItem("ended")) {
+    sessionStorage.removeItem("ended");
+    warn("Sessão encerrada por falta de uso. Entre de novo para continuar.");
+  }
+} catch {}

@@ -47,7 +47,6 @@ test("should_talk_without_server_relation_when_using_an_independent_invitation",
   const authenticated: string[] = [];
   let relayed = 0;
   for (const p of [a, b]) {
-    p.on("dialog", (d) => d.accept());
     p.on("pageerror", (e) => problems.push(e.message));
     p.on("console", (m) => {
       if (m.type() === "error") problems.push(m.text());
@@ -98,6 +97,7 @@ test("should_talk_without_server_relation_when_using_an_independent_invitation",
   await expect(a.locator("#messages p").first()).toContainText("Enviada");
   await a.click("#info");
   await a.click("#rotate");
+  await a.click("#askYes");
   await expect(b.locator("#verificationStatus")).toContainText("renovadas com assinatura");
   await send(b, "conteúdo sintético após renovar");
   await expect(a.locator("#messages")).toContainText("após renovar");
@@ -143,6 +143,7 @@ test("should_talk_without_server_relation_when_using_an_independent_invitation",
   db.close();
   await a.click("#info");
   await a.click("#endRelation");
+  await a.click("#askYes");
   await expect(a.locator("#sessionLabel")).toContainText("Você encerrou");
   await expect(b.locator("#sessionLabel")).toContainText("O contato encerrou");
   await expect(b.locator("#composer [name=text]")).toBeDisabled();
@@ -158,7 +159,6 @@ test("should_restore_relations_when_encrypted_copy_moves_to_a_new_browser", asyn
 }, info) => {
   const [a, b, c] = await Promise.all([1, 2, 3].map(() => browser.newPage({ baseURL })));
   for (const p of [a, b, c]) {
-    p.on("dialog", (d) => d.accept());
     await register(p);
   }
   await a.click("#independent summary");
@@ -188,6 +188,7 @@ test("should_restore_relations_when_encrypted_copy_moves_to_a_new_browser", asyn
   await c.locator("#contacts button").first().click();
   await c.click("#info");
   await c.click("#rotate");
+  await c.click("#askYes");
   await expect(c.locator("#verificationStatus")).toContainText("exclusivas");
   await send(c, "conteúdo sintético de outro navegador");
   await expect(a.locator("#messages")).toContainText("de outro navegador");

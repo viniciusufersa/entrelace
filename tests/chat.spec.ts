@@ -1,5 +1,6 @@
 import { version } from "../packages/version.ts";
 import { test, expect, type Page } from "@playwright/test";
+import { inspect } from "./inspect.ts";
 import { randomBytes } from "node:crypto";
 const password = randomBytes(16).toString("hex"),
   phrase = randomBytes(16).toString("hex");
@@ -41,6 +42,7 @@ async function control(p: Page, id: string) {
   const panel = p.locator("#session");
   if ((await panel.getAttribute("open")) === null) await panel.locator("summary").click();
   await p.click(id);
+  if (["#activate", "#finish", "#legacy"].includes(id)) await p.click("#askYes");
 }
 async function requestConversation(a: Page, b: Page, input: string, capture?: string) {
   await compose(a);
@@ -252,8 +254,8 @@ test("should_isolate_when_browsing_lab_history_and_stopping", async ({ page }, i
   await page.click("[data-mode=archive]");
   await expect(page.locator("#runs article")).toHaveCount(3);
   await expect(page.locator("#runs .trend")).toHaveCount(1);
-  page.once("dialog", (d) => d.accept());
   await page.getByText("Excluir", { exact: true }).first().click();
+  await page.click("#askYes");
   await expect(page.locator("#runs article")).toHaveCount(2);
   await page.getByText("Abrir resultados").first().click();
   await expect(page.locator("#progress")).toContainText("32 B");
@@ -291,8 +293,8 @@ test("should_rollback_when_local_storage_transaction_aborts", async ({ page }) =
       return request;
     };
   });
-  page.once("dialog", (d) => d.accept());
   await page.click("#history");
+  await page.click("#askYes");
   await expect(page.locator("#notice")).toContainText("gravar o cofre");
   await expect(page.locator("#history")).toBeChecked();
 });
@@ -368,8 +370,6 @@ async function setupMls(a: Page, b: Page) {
   await expect(b.locator("#inviteCode")).toBeEmpty();
   await requestConversation(a, b, invite);
   await a.click("#trust");
-  a.on("dialog", (d) => d.accept());
-  b.on("dialog", (d) => d.accept());
   const start = Date.now();
   await control(a, "#activate");
   await expect(b.locator("#activate")).toHaveText("Aceitar MLS");
@@ -468,7 +468,7 @@ test("should_resume_when_mls_delivery_is_offline_or_confirmation_is_lost", async
     };
   });
   await send(a, "conteúdo sintético offline");
-  await expect(a.locator("#notice")).toContainText("persistida");
+  await expect(a.locator("#sendError")).toContainText("persistida");
   const restart = Date.now();
   await resume(a, "nara");
   await expect(a.locator("#messages p").last()).toContainText("Enviada");
@@ -546,7 +546,7 @@ test("should_resume_when_mls_delivery_is_offline_or_confirmation_is_lost", async
   });
   const count = frames.length;
   await send(a, "falha antes da gravação");
-  await expect(a.locator("#notice")).toContainText("interrompida");
+  await expect(a.locator("#sendError")).toContainText("interrompida");
   await control(a, "#refresh");
   await expect(a.locator("#sessionLabel")).toContainText("bloqueado");
   expect(frames.length).toBe(count);
@@ -721,9 +721,13 @@ test("should_keep_credentials_private_when_invited_accounts_block_contact", asyn
       expect(body.includes(invite)).toBe(false);
       for (const access of accesses.values()) expect(body.includes(access)).toBe(false);
     }
-    b.once("dialog", (dialog) => dialog.accept());
     await b.click("#info");
     await b.click("#block");
+    await b.keyboard.press("Escape");
+    await expect(b.locator("#ask")).toBeHidden();
+    await expect(a.locator("[name=text]")).toBeEnabled();
+    await b.click("#block");
+    await b.click("#askYes");
     for (const p of [a, b]) {
       await expect(p.locator("[name=text]")).toBeDisabled();
       await expect(p.locator("#messages")).toContainText("Teste de consentimento");
@@ -742,7 +746,6 @@ test("should_control_account_when_password_changes_and_account_is_erased", async
   const errors: string[] = [];
   for (const p of [a, b]) {
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("dialog", (d) => d.accept());
   }
   await register(a, "iris");
   await register(b, "tito");
@@ -756,12 +759,22 @@ test("should_control_account_when_password_changes_and_account_is_erased", async
   await expect(b.locator("#messages")).toContainText("denunciado");
   await b.click("#info");
   await expect(b.locator("#consentProof")).toContainText("verificados neste navegador");
-  await b.click("#reportBox summary");
+  await b.click("#openReport");
+  await expect(b.locator("#report [name=attach]")).not.toBeChecked();
+  await expect(b.locator("#reportPreview")).toContainText("Mensagens: nenhuma");
+  await expect(b.locator("#reportPreview")).not.toContainText("denunciado");
   await b.check("#report [name=attach]");
+  await b.fill("#report [name=note]", "descrição sintética");
+  await expect(b.locator("#reportPreview")).toHaveText(
+    /Motivo: Spam\nDescrição: descrição sintética\nMensagem: conteúdo sintético denunciado$/,
+  );
+  expect(await inspect(b)).toEqual([]);
   await b.screenshot({ path: info.outputPath("report.png"), animations: "disabled" });
   const sent = b.waitForRequest("**/report");
-  await b.click("#report button");
-  expect((await sent).postDataJSON().excerpts).toEqual(["conteúdo sintético denunciado"]);
+  await b.click("#report button[type=submit]");
+  const report = (await sent).postDataJSON();
+  expect(Object.keys(report).sort()).toEqual(["category", "excerpts", "note", "peer"]);
+  expect(report.excerpts).toEqual(["conteúdo sintético denunciado"]);
   await expect(b.locator("#notice")).toContainText("Denúncia registrada");
   await a.click("#login");
   await a.click("#account summary");
@@ -787,6 +800,7 @@ test("should_control_account_when_password_changes_and_account_is_erased", async
   await a.getByText("Excluir conta", { exact: true }).click();
   await a.fill("#erase [name=password]", next);
   await a.click("#erase button[type=submit]");
+  await a.click("#askYes");
   await expect(a.locator("#begin")).toBeVisible();
   await expect(b.locator("#sessionLabel")).toContainText("indisponível");
   await expect(b.locator("[name=text]")).toBeDisabled();
