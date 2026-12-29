@@ -1,0 +1,47 @@
+Error: Invariant NoPublish is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = 0
+/\ view = <<0, 0>>
+/\ owner = 0
+/\ used = {}
+/\ phase = "idle"
+/\ disk = <<>>
+/\ log = <<>>
+
+State 2: <Reserve line 11, col 15 to line 14, col 57 of module Outbox>
+/\ pending = 0
+/\ view = <<0, 0>>
+/\ owner = 1
+/\ used = {}
+/\ phase = "reserved"
+/\ disk = <<>>
+/\ log = <<>>
+
+State 3: <Generate line 15, col 13 to line 17, col 60 of module Outbox>
+/\ pending = 0
+/\ view = <<0, 0>>
+/\ owner = 1
+/\ used = {1}
+/\ phase = "sealed"
+/\ disk = <<>>
+/\ log = <<>>
+
+State 4: <Persist line 18, col 12 to line 20, col 47 of module Outbox>
+/\ pending = 1
+/\ view = <<0, 0>>
+/\ owner = 1
+/\ used = {1}
+/\ phase = "saved"
+/\ disk = <<1>>
+/\ log = <<>>
+
+State 5: <Publish line 21, col 12 to line 23, col 50 of module Outbox>
+/\ pending = 1
+/\ view = <<0, 0>>
+/\ owner = 0
+/\ used = {1}
+/\ phase = "sent"
+/\ disk = <<1>>
+/\ log = <<1>>
+
