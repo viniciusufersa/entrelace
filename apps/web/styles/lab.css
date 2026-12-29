@@ -1,4 +1,98 @@
 /* Laboratório */
+.researchView {
+  padding: var(--s4, 24px) 0;
+  border-top: 1px solid var(--edge);
+}
+.researchControls,
+.researchSteps {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.researchControls label {
+  display: grid;
+  gap: 6px;
+}
+.researchPlot {
+  border-block: 1px solid var(--edge);
+}
+.researchRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(100px, 3fr) minmax(76px, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.researchRow svg {
+  width: 100%;
+}
+.researchAxis {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.researchBand {
+  fill: var(--teal);
+  opacity: 0.5;
+}
+.researchMark {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.researchGraph {
+  width: min(100%, 440px);
+  display: block;
+  margin-top: 16px;
+}
+.researchGraph line {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.researchGraph circle {
+  fill: var(--surface);
+  stroke: var(--teal);
+  stroke-width: 2;
+}
+.researchGraph circle.active {
+  fill: var(--soft);
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.researchGraph text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.researchTimeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style-position: inside;
+}
+.researchTimeline li {
+  border-top: 2px solid var(--teal);
+  padding: 10px;
+}
+.researchTimeline span {
+  display: block;
+  color: var(--muted);
+}
+.researchView pre {
+  overflow: auto;
+  max-height: 24rem;
+  padding: 12px;
+  border: 1px solid var(--edge);
+}
+@media (max-width: 520px) {
+  .researchRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .researchRow svg {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
 #lab {
   max-width: 1120px;
   margin: 44px auto 64px;

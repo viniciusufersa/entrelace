@@ -6,6 +6,8 @@
       "tests/**",
       "research/run.ts",
       "research/reproduce.mjs",
+      "research/interactive.mjs",
+      "research/formal/example.mjs",
       "research/interop/*.ts",
       "research/monitor.ts",
       "research/observer.ts",

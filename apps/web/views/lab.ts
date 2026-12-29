@@ -15,6 +15,7 @@ import { encapsulation, hybrid } from "./kem.ts";
 import { comparison } from "./prints.ts";
 import { showEnvelope, showRegistry, showRelation, showSession } from "./protocols.ts";
 import { visibility } from "./visibility.ts";
+import { setupResearch } from "./research.ts";
 type Report = Awaited<ReturnType<typeof run>> & {
   app?: string;
   runtime: string;
@@ -404,6 +405,7 @@ function simulate(d: Demo) {
   );
 }
 export function setupLab() {
+  setupResearch();
   const status = get("progress");
   // Tabelas largas rolam na horizontal e precisam receber foco pelo teclado.
   for (const frame of document.querySelectorAll<HTMLElement>(".tableFrame")) frame.tabIndex = 0;

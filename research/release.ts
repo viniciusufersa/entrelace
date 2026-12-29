@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, readdirSync, lstatSync, mkdirSync } from "
 import { join } from "node:path";
 export const digest = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 const files = [
+  "adversary-worker.js",
   "font-license.txt",
   "index.html",
   "licenses.txt",

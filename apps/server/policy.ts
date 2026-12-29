@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ServerResponse } from "node:http";
 const types: Record<string, string> = {
+  "adversary-worker.js": "text/javascript",
   "index.html": "text/html",
   "main.js": "text/javascript",
   "sessions-worker.js": "text/javascript",
@@ -20,7 +21,7 @@ export function loadAssets(folder: string) {
   );
 }
 export function protect(res: ServerResponse, host: string) {
-  // Trusted Types restringe scripts dinâmicos aos dois workers da política entrelace.
+  // Trusted Types restringe scripts dinâmicos aos workers da política entrelace.
   const policy = [
     "default-src 'none'",
     "script-src 'self'",
