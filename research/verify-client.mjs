@@ -45,6 +45,7 @@ if (
 )
   fail("manifesto incompatível");
 const files = [
+  "adversary-worker.js",
   "font-license.txt",
   "index.html",
   "licenses.txt",
@@ -54,7 +55,10 @@ const files = [
   "style.css",
   "worker.js",
 ];
-if (JSON.stringify(Object.keys(sums).sort()) !== JSON.stringify(files))
+// A versão experimental publicada antecede o worker do Adversary Lab.
+const legacyFiles = files.filter((name) => name !== "adversary-worker.js");
+const inventory = JSON.stringify(Object.keys(sums).sort());
+if (inventory !== JSON.stringify(files) && inventory !== JSON.stringify(legacyFiles))
   fail("inventário inesperado");
 const envelope = JSON.parse(read("provenance.json"));
 const payload = Buffer.from(String(envelope.payload), "base64");
@@ -82,7 +86,7 @@ if (
   definition?.externalParameters?.version !== version ||
   source?.uri !== "git+local:entrelace" ||
   !/^[a-f0-9]{40}$/.test(source?.digest?.gitCommit ?? "") ||
-  statement.subject.length !== files.length ||
+  statement.subject.length !== Object.keys(sums).length ||
   ordered(subjects) !== ordered(sums) ||
   JSON.stringify(dependencies.slice(1).map((entry) => entry.digest.sha256)) !==
     JSON.stringify(locks)

@@ -893,6 +893,15 @@
           <button type="button" data-page="docs" class="quiet">Como medimos</button>
         </div>
         <div id="modes" role="tablist" aria-label="Ambientes do laboratório">
+          <button type="button" data-mode="observatory" data-glyph="bench">
+            <span>Observatório</span>
+          </button>
+          <button type="button" data-mode="formalExplorer" data-glyph="evidence">
+            <span>Verificação formal</span>
+          </button>
+          <button type="button" data-mode="adversary" data-glyph="simulate">
+            <span>Adversário</span>
+          </button>
           <button type="button" data-mode="bench" data-glyph="bench"><span>Medições</span></button>
           <button type="button" data-mode="concepts" data-glyph="concepts">
             <span>Conceitos</span>
@@ -1355,6 +1364,9 @@
             </div>
           </div>
         </div>
+        <div id="observatory" class="researchView" hidden></div>
+        <div id="formalExplorer" class="researchView" hidden></div>
+        <div id="adversary" class="researchView" hidden></div>
         <div id="archive" hidden>
           <h3>Execuções neste navegador</h3>
           <p>

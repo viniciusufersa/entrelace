@@ -1,0 +1,135 @@
+{
+  "node": "v24.14.1",
+  "results": [
+    {
+      "schema": 1,
+      "experiment": "adversary",
+      "kind": "measured",
+      "provenance": {
+        "version": "1.0.0-experimental.5",
+        "source": "packages/relay.ts · perfil v3",
+        "sha256": "33d15e28387fd78ad163d6a65c9b654f28e8f00d14a4b474c974d122b6de2057",
+        "environment": "Navegador ou Node local · participantes descartáveis"
+      },
+      "events": [
+        {
+          "name": "Estabelecimento",
+          "detail": "Mensagem selada para a identidade inicial."
+        },
+        {
+          "name": "Exposição",
+          "detail": "Cópia sintética abriu a mensagem capturada."
+        },
+        {
+          "name": "Renovação",
+          "detail": "Novo destinatário e novo envelope verificados."
+        },
+        {
+          "name": "Após renovação",
+          "detail": "A cópia antiga foi testada contra o novo envelope."
+        }
+      ],
+      "metrics": [
+        {
+          "name": "Duração total",
+          "value": 140.59690000000006,
+          "unit": "ms"
+        }
+      ],
+      "controls": [
+        {
+          "name": "Chave antiga ainda abre a mensagem antiga",
+          "passed": true
+        },
+        {
+          "name": "Caixa divergente recusada",
+          "passed": true
+        },
+        {
+          "name": "Envelope adulterado recusado",
+          "passed": true
+        },
+        {
+          "name": "Repetição identificada pelo conjunto local",
+          "passed": true
+        },
+        {
+          "name": "Cópia antiga não abre o novo envelope",
+          "passed": true
+        }
+      ],
+      "limitations": [
+        "O conjunto de identificadores é um controle local do ensaio.",
+        "A renovação v3 troca a chave da relação. O histórico capturado permanece acessível.",
+        "O cenário não demonstra segurança contra adversário ativo ou comprometimento do cliente."
+      ]
+    },
+    {
+      "schema": 1,
+      "experiment": "adversary",
+      "kind": "measured",
+      "provenance": {
+        "version": "1.0.0-experimental.5",
+        "source": "packages/relay.ts · perfil v3",
+        "sha256": "33d15e28387fd78ad163d6a65c9b654f28e8f00d14a4b474c974d122b6de2057",
+        "environment": "Navegador ou Node local · participantes descartáveis"
+      },
+      "events": [
+        {
+          "name": "Estabelecimento",
+          "detail": "Mensagem selada para a identidade inicial."
+        },
+        {
+          "name": "Exposição",
+          "detail": "Cópia sintética abriu a mensagem capturada."
+        },
+        {
+          "name": "Renovação",
+          "detail": "Novo destinatário e novo envelope verificados."
+        },
+        {
+          "name": "Após renovação",
+          "detail": "O adversário também recebeu uma cópia da nova chave."
+        }
+      ],
+      "metrics": [
+        {
+          "name": "Duração total",
+          "value": 79.03360000000009,
+          "unit": "ms"
+        }
+      ],
+      "controls": [
+        {
+          "name": "Chave antiga ainda abre a mensagem antiga",
+          "passed": true
+        },
+        {
+          "name": "Caixa divergente recusada",
+          "passed": true
+        },
+        {
+          "name": "Envelope adulterado recusado",
+          "passed": true
+        },
+        {
+          "name": "Repetição identificada pelo conjunto local",
+          "passed": true
+        },
+        {
+          "name": "Cópia antiga não abre o novo envelope",
+          "passed": true
+        },
+        {
+          "name": "Cópia nova abre o novo envelope",
+          "passed": true
+        }
+      ],
+      "limitations": [
+        "O conjunto de identificadores é um controle local do ensaio.",
+        "A renovação v3 troca a chave da relação. O histórico capturado permanece acessível.",
+        "O cenário não demonstra segurança contra adversário ativo ou comprometimento do cliente."
+      ]
+    }
+  ]
+}

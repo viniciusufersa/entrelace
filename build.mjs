@@ -8,14 +8,35 @@ const versions = Object.fromEntries(
     .filter(([path]) => path)
     .map(([path, p]) => [path.replace("node_modules/", ""), p.version]),
 );
+const archive = {};
+for (const path of [
+  "research/evidencias/lote-c/samples.csv",
+  "research/evidencias/lote-c/tlc.txt",
+  "research/evidencias/proverif-v1.txt",
+  "research/evidencias/proverif-v3.txt",
+  "research/evidencias/outbox-exemplo.txt",
+  ...["Outbox", "Continuity", "Witness"].flatMap((name) =>
+    ["tla", "cfg"].map((ext) => `research/formal/${name}.${ext}`),
+  ),
+]) {
+  const text = (await readFile(path, "utf8")).replaceAll("\r\n", "\n");
+  archive[path] = { text, sha256: createHash("sha256").update(text).digest("hex") };
+}
 await build({
   define: {
+    LAB_ARCHIVE: JSON.stringify(archive),
+    LAB_RELAY_HASH: JSON.stringify(
+      createHash("sha256")
+        .update((await readFile("packages/relay.ts", "utf8")).replaceAll("\r\n", "\n"))
+        .digest("hex"),
+    ),
     LAB_VERSIONS: JSON.stringify(pkg.dependencies),
     MLS_VERSIONS: JSON.stringify(versions),
   },
   entryPoints: [
     "apps/web/main.ts",
     "apps/lab/worker.ts",
+    "apps/lab/adversary-worker.ts",
     "apps/lab/mls/sessions-worker.ts",
     "apps/web/style.css",
   ],
