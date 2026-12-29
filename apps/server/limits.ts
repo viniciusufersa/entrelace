@@ -5,15 +5,37 @@ const minute = 60000;
 export const maxTracked = 20000;
 type Bucket = { left: number; at: number; period: number; max: number };
 const buckets = new Map<string, Bucket>();
+// A admissão por endereço tem orçamento próprio, separado das cotas de ações.
+const ingress = new Map<string, Bucket>();
+const reclaimInterval = 1000;
+let lastReclaim = -Infinity;
+// A remoção só é segura quando a cota já foi integralmente reposta.
+function full(b: Bucket, now: number) {
+  return (Math.max(0, now - b.at) * b.max) / b.period >= b.max - b.left;
+}
+function reclaim(now: number) {
+  if (now >= lastReclaim && now - lastReclaim < reclaimInterval) return;
+  lastReclaim = now;
+  sweep();
+}
 // Reposição contínua. Evita rajadas dobradas na virada de uma janela fixa.
 export function take(key: string, max: number, period = minute) {
+  return consume(buckets, key, max, period);
+}
+export function takeIngress(key: string, max: number) {
+  return consume(ingress, key, max, minute);
+}
+function consume(map: Map<string, Bucket>, key: string, max: number, period: number) {
   const now = Date.now();
-  if (!buckets.has(key) && buckets.size >= maxTracked) return false;
-  const b = buckets.get(key) ?? { left: max, at: now, period, max };
+  if (!map.has(key) && map.size >= maxTracked) {
+    reclaim(now);
+    if (map.size >= maxTracked) return false;
+  }
+  const b = map.get(key) ?? { left: max, at: now, period, max };
   if (b.max !== max || b.period !== period) return false;
   b.left = Math.min(max, b.left + (Math.max(0, now - b.at) * max) / period);
   b.at = Math.max(b.at, now);
-  buckets.set(key, b);
+  map.set(key, b);
   if (b.left < 1) return false;
   b.left--;
   return true;
@@ -27,6 +49,7 @@ const subject = (access: string, address: string) =>
     .update(JSON.stringify([access, address]))
     .digest("base64");
 export function paused(access: string, address: string) {
+  if (failures.size >= maxTracked) reclaim(Date.now());
   const f = failures.get(subject(access, address));
   if (!f && failures.size >= maxTracked) return true;
   return !!f && f.count >= tolerated && f.until > Date.now();
@@ -37,6 +60,7 @@ export function record(access: string, address: string, ok: boolean) {
     failures.delete(key);
     return true;
   }
+  if (failures.size >= maxTracked) reclaim(Date.now());
   const prior = failures.get(key);
   if (!prior && failures.size >= maxTracked) return false;
   const count = prior && prior.until > Date.now() ? prior.count + 1 : 1;
@@ -51,6 +75,7 @@ export function challenge() {
   return `${value}.${seal(value)}`;
 }
 export function redeem(proof: { challenge: string; nonce: number }) {
+  if (spent.size >= maxTracked) reclaim(Date.now());
   if (spent.size >= maxTracked) return false;
   const [id, until, tag] = proof.challenge.split(".");
   const expected = Buffer.from(seal(`${id}.${until}`));
@@ -68,7 +93,8 @@ export function redeem(proof: { challenge: string; nonce: number }) {
 }
 export function sweep() {
   const now = Date.now();
-  for (const [key, b] of buckets) if (now - b.at >= b.period) buckets.delete(key);
+  for (const map of [buckets, ingress])
+    for (const [key, b] of map) if (full(b, now)) map.delete(key);
   for (const [key, f] of failures) if (f.until <= now) failures.delete(key);
   for (const [key, until] of spent) if (until <= now) spent.delete(key);
 }

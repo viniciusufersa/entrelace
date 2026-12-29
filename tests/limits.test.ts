@@ -60,3 +60,15 @@ test("should_reject_replayed_and_expired_work_when_tracking_is_swept", async (t)
   assert(!redeem(proof));
   assert(redeem(await solve(challenge())));
 });
+
+test("should_reclaim_only_refilled_buckets_when_capacity_is_full", (t) => {
+  let now = Date.now() + 30 * 86400000;
+  t.mock.method(Date, "now", () => now);
+  sweep();
+  for (let i = 0; i < maxTracked; i++) assert(take(`retained-${i}`, 2));
+  assert(!take("new-key", 2));
+  now += 30000;
+  assert(take("new-key", 2));
+  assert(take("new-key", 2));
+  assert(!take("new-key", 2));
+});

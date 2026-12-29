@@ -63,6 +63,8 @@ export function checkBackup(path: string, reference?: string) {
           "SELECT * FROM users ORDER BY name",
           "SELECT * FROM profiles ORDER BY id",
           "SELECT * FROM retired ORDER BY digest",
+          "SELECT * FROM erased ORDER BY name",
+          "SELECT * FROM witnessed ORDER BY version",
           "SELECT * FROM identity_log ORDER BY name,version",
           "SELECT * FROM relations ORDER BY a,b",
           "SELECT * FROM channel ORDER BY a,b",

@@ -90,6 +90,8 @@ Na [medição local](../research/evidencias/lote-a/transporte.json), o intermedi
 
 ## Saturação e recuperação
 
+Na manutenção posterior à integração dos lotes, cotas de entrada por endereço passaram a ter mapa próprio, com até 20 mil entradas adicionais. Sob pressão, a limpeza reaproveita cotas integralmente recompostas, com frequência máxima de uma vez por segundo nas tentativas de admissão. Cotas parciais, bloqueios vigentes e desafios usados ainda não expirados permanecem registrados. O custo de memória aumenta com o mapa adicional. Um conjunto de entradas ativas pode continuar esgotando qualquer um dos mapas. A #19 permanece aberta e o limite segue restrito à bancada experimental. Os resultados históricos abaixo descrevem a revisão anterior.
+
 O [ensaio de resiliência](../tests/limits-resilience.test.ts) alimenta os mapas locais em um processo isolado, com avanço controlado do relógio. Durante a alimentação, novas entradas são recusadas mesmo após a passagem do prazo original. Entradas mantidas continuam sujeitas às cotas. Uma autenticação correta com entrada prévia no mapa de falhas pode prosseguir e liberar a entrada. Uma autenticação correta sem entrada prévia recebe 429 quando o mapa está cheio. Uma sessão já aberta continua atendida enquanto sua origem possui entrada e cota disponível. Uma nova origem pode ser recusada pelo mapa geral.
 
 Após cessar a alimentação e executar a limpeza depois da expiração, o acesso volta a ser admitido. A cota diária não é reiniciada pela limpeza antecipadamente. O [teste de trabalho](../tests/limits.test.ts) cobre repetição e expiração de desafios. A saturação integral do mapa de desafios não foi gerada neste ensaio.
