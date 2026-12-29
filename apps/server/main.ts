@@ -11,7 +11,7 @@ import { introduction, decision, recover } from "../../packages/directory.ts";
 import { target as consentTarget, validAccept, validRequest } from "../../packages/consent.ts";
 import { difficulty } from "../../packages/work.ts";
 import { operation } from "../../packages/relay.ts";
-import { challenge, paused, record, redeem, sweep, take } from "./limits.ts";
+import { challenge, paused, record, redeem, sweep, take, takeIngress } from "./limits.ts";
 import { authentic, fingerprint } from "../../packages/crypto.ts";
 import { derive, hash, matches, token } from "./auth.ts";
 import {
@@ -64,7 +64,7 @@ function notify(name: string) {
   for (const s of sessions.values()) if (s.name === name && live(s)) s.ws?.send("sync");
 }
 function allowed(req: IncomingMessage, auth = false) {
-  return take(`${req.socket.remoteAddress}/${auth}`, auth ? 20 : 900);
+  return takeIngress(`${req.socket.remoteAddress}/${auth}`, auth ? 20 : 900);
 }
 function limit(category: string, subject: string, max: number, period?: number) {
   if (!take(`${category}/${subject}`, max, period)) throw new Failure(429);

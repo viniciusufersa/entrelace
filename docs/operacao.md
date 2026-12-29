@@ -20,6 +20,8 @@ Para manutenção planejada, interrompa as escritas, faça a cópia em diretóri
 
 O verificador compara o resumo de reserva da chave, a integridade SQLite, cada canal e sua testemunha, contas, relações, convites, eventos, reservas, denúncias, filas e caixas. Recusa inclusive inclusões posteriores. A comparação pode ler toda a base. As duas operações [VACUUM INTO](https://www.sqlite.org/lang_vacuum.html) são sequenciais e podem capturar instantes distintos mesmo quando cada banco passa na verificação de integridade.
 
+A cópia agora compara também as marcas de exclusão e a versão da testemunha com a origem antes de informar sucesso. Uma alteração observável durante a cópia pode recusá-la. Mantenha as escritas suspensas durante todo o procedimento, pois a comparação não cria um snapshot atômico. Em caso de falha, isole o diretório parcial e use um destino novo após investigar.
+
 **A verificação offline é uma etapa manual.** O comando `npm start` não exige a aprovação do verificador e pode abrir diretamente uma cópia antiga coerente. Se a referência também tiver sido revertida, a comparação pode passar. Não há proteção automática contra rollback integral.
 
 Sem referência atual, mantenha o serviço isolado. O responsável pela operação deve reconciliar exclusões, revogações, reservas e filas com registros independentes antes de reabrir. Sem evidência suficiente, suspenda a retomada. Não reproduza sessões divergentes. Exija novo estabelecimento autenticado. Um incidente com chave ou cópia exposta exige interromper o acesso, preservar evidências sob restrição e envolver o responsável de segurança.

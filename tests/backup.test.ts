@@ -61,6 +61,15 @@ test("should_restore_service_when_copy_was_taken_during_use", async (t) => {
     });
   assert.equal(verify(path).status, 0);
   assert.equal(verify(file).status, 1);
+  const altered = new DatabaseSync(file);
+  try {
+    altered.exec("INSERT INTO erased VALUES('synthetic-marker')");
+    assert.throws(() => checkBackup(file, path), /divergente/);
+    altered.exec("DELETE FROM erased WHERE name='synthetic-marker'");
+  } finally {
+    altered.close();
+  }
+  assert.equal(verify(path).status, 0);
   assert.notEqual(run(copy).status, 0);
   const late = await register(first);
   assert.equal(verify(path).status, 1);

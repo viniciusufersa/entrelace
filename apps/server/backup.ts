@@ -22,7 +22,8 @@ for (const suffix of ["", ".witness.sqlite"]) {
   }
 }
 copyFileSync(`${path}.pepper`, `${copy}.pepper`);
-checkBackup(copy);
+// Detecta alterações observáveis desde a cópia. Escritas devem permanecer suspensas.
+checkBackup(copy, path);
 console.log(
   `Cópia verificada em ${target}. Contém metadados e a chave de reservas. Guarde cifrada.`,
 );

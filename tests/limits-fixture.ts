@@ -1,5 +1,5 @@
 // Processo isolado para ensaiar saturação e passagem de tempo sem expor controles no servidor.
-import { maxTracked, paused, record, sweep, take } from "../apps/server/limits.ts";
+import { maxTracked, paused, record, sweep, take, takeIngress } from "../apps/server/limits.ts";
 
 const realNow = Date.now.bind(Date);
 let offset = 0;
@@ -22,8 +22,8 @@ process.on("message", (message: { op: string; access: string; ms?: number }) => 
       break;
     case "feed-buckets":
       offset += 30000;
-      take(`${address}/true`, 20);
-      take(`${address}/false`, 900);
+      takeIngress(`${address}/true`, 20);
+      takeIngress(`${address}/false`, 900);
       take(`signup/${address}`, 10);
       for (let i = 0; i < maxTracked; i++) take(`load-${i}`, 2);
       sweep();
